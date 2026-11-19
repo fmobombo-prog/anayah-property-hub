@@ -75,7 +75,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .banner{border:1px solid var(--line);background:var(--warn-2);color:var(--ink);padding:10px 14px;border-radius:10px;font-size:13.5px}
 
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{filter:brightness(1.08)}
@@ -1335,7 +1335,8 @@ function releve(v) {
 function openAide() {
   modal(`<div class="man">
   <h2>Manuel de l’utilisateur</h2>
-  <p>Bienvenue dans <b>Anayah Gestim</b>, votre outil de gestion immobilière : des ventes de terrains à la vie quotidienne des cités. Ce manuel présente chaque module et les gestes essentiels.</p>
+  <p>Bienvenue dans <b>Anayah Gestim</b>, votre outil de gestion immobilière : des ventes de terrains à la vie quotidienne des cités. Ce guide rapide présente chaque module et les gestes essentiels.</p>
+  <div class="formbar" style="margin:10px 0 4px;justify-content:flex-start"><a class="btn primary" href="manuel/index.html" target="_blank" rel="noopener">Manuel complet illustré</a><a class="btn" href="manuel/manuel-anayah-gestim.pdf" target="_blank" rel="noopener" download>Télécharger en PDF</a></div>
 
   <h3>Prise en main</h3>
   <ul>
@@ -1343,6 +1344,14 @@ function openAide() {
     <li>Chaque liste propose un bouton <b>+ Nouveau</b> pour ajouter un élément, une <b>recherche</b> et des <b>filtres</b>.</li>
     <li>Cliquez sur une ligne pour ouvrir sa <b>fiche détaillée</b> (panneau latéral), puis sur <b>Modifier</b> pour la corriger.</li>
     <li>La touche <b>Échap</b> ferme les fenêtres et panneaux.</li>
+    <li>Le bouton <b>?</b>, en haut à droite, ouvre ce guide depuis n’importe quel écran.</li>
+  </ul>
+
+  <h3>Connexion et compte</h3>
+  <ul>
+    <li>Connectez-vous avec votre adresse e-mail et votre mot de passe. <b>Mot de passe oublié ?</b> envoie un lien pour en choisir un nouveau (8 caractères minimum).</li>
+    <li>Un nouveau compte crée ensuite son agence, ou rejoint directement celle qui l’a invité.</li>
+    <li>Si vous appartenez à plusieurs agences, changez d’agence depuis le bas du menu. <b>Se déconnecter</b> se trouve dans Paramètres.</li>
   </ul>
 
   <h3>Tableau de bord</h3>
@@ -1394,26 +1403,29 @@ function openAide() {
     <li><b>Importer une sauvegarde</b> : reprend un fichier JSON, par exemple pour passer du mode local au stockage en ligne.</li>
   </ul>
 
-  <h3>Abonnement</h3>
+  ${SANS_ABONNEMENT ? '' : `<h3>Abonnement</h3>
   <ul>
     <li>Chaque agence démarre par <b>30 jours d’essai gratuit</b> avec toutes les fonctions Pro.</li>
     <li>Trois formules : <b>Essentiel</b>, <b>Pro</b> et <b>Entreprise</b>. Elles diffèrent par le nombre de cités, de lots et d’utilisateurs, et par les fonctions incluses (exports, quittances, module Syndic). Le paiement annuel offre 2 mois.</li>
     <li>Pour payer : réglez par Mobile money ou virement selon les instructions affichées, puis cliquez sur <b>Déclarer un paiement</b> et indiquez la référence de la transaction. L’abonnement est prolongé dès que l’administrateur a validé le paiement.</li>
     <li>À l’échéance, vous disposez de <b>7 jours de grâce</b>. Ensuite l’application passe en <b>lecture seule</b> : vos données restent consultables et exportables, rien n’est supprimé.</li>
-  </ul>
+  </ul>`}
 
   <h3>Équipe</h3>
   <p>L’administrateur ajoute ses collègues par adresse e-mail avec un rôle : <b>Administrateur</b> (tout, plus l’abonnement et l’équipe), <b>Gestionnaire</b> (saisie) ou <b>Consultation</b> (lecture seule). La personne crée son compte avec cette adresse et accède directement à l’agence.</p>
 
   <h3>Exports et documents</h3>
-  <p>Chaque liste s’exporte en <b>CSV</b> (séparateur « ; », compatible Excel). Quittances et relevés se téléchargent en HTML, prêts à imprimer ou enregistrer en PDF.</p>
+  <p>Chaque liste s’exporte en <b>CSV</b> (séparateur « ; », compatible Excel). Quittances, relevés et factures se téléchargent en HTML : ouvrez le fichier puis imprimez-le ou enregistrez-le en PDF (Ctrl+P).</p>
+
+  <h3>Suppressions</h3>
+  <p>Une cité qui contient des lots, ou un lot ou un client lié à une vente ou un bail, ne peut pas être supprimé : supprimez d’abord ce qui en dépend. Supprimer une vente remet le lot « Disponible » ; supprimer le dernier bail actif d’un lot loué aussi.</p>
 
   <h3>Vos données</h3>
   <p>Avec un compte, les données de votre agence sont <b>conservées en ligne</b> et synchronisées en temps réel entre les membres de l’équipe ; elles ne sont visibles que par eux. Sans configuration en ligne, elles sont <b>conservées dans ce navigateur</b> (« Mode local ») : pensez alors à la sauvegarde JSON.</p>
 
   <div class="formbar"><span class="sp"></span><button class="btn primary" data-a="closeModal">Fermer</button></div>
 </div>`);
-  $('#modalRoot .mbox')?.classList.add('wide');
+  const box = $('#modalRoot .mbox'); if (box) { box.classList.add('wide'); box.querySelector('.man a.btn')?.focus(); box.scrollTop = 0; }
 }
 
 /* ---------- Session, agences, abonnement ---------- */
@@ -1429,10 +1441,10 @@ function gateBody(kind, msg) {
   if (kind === 'loading') return `<p>Connexion à votre espace…</p>`;
   if (kind === 'error') return `<h2>Service indisponible</h2><p>${esc(msg || '')}</p><button class="btn primary" data-a="reload">Réessayer</button>`;
   if (kind === 'login') return `<h2>Connexion</h2>${m}<form id="loginForm" class="form" novalidate><div class="grid2">${f('g_email', 'Adresse e-mail', 'email', 'autocomplete="email"')}${f('g_password', 'Mot de passe', 'password', 'autocomplete="current-password"')}</div><div class="formbar"><button class="btn primary">Se connecter</button></div></form><div class="glinks"><button class="link" data-a="gate" data-v="reset">Mot de passe oublié ?</button><button class="link" data-a="gate" data-v="signup">Créer un compte</button></div>`;
-  if (kind === 'signup') return `<h2>Créer un compte</h2><p>30 jours d’essai gratuit avec toutes les fonctions Pro, sans engagement.</p>${m}<form id="signupForm" class="form" novalidate><div class="grid2">${f('g_email', 'Adresse e-mail', 'email', 'autocomplete="email"')}${f('g_password', 'Mot de passe (8 caractères minimum)', 'password', 'autocomplete="new-password" minlength="8"')}${f('g_confirm', 'Confirmer le mot de passe', 'password', 'autocomplete="new-password"')}</div><div class="formbar"><button class="btn primary">Créer mon compte</button></div></form><div class="glinks"><span></span><button class="link" data-a="gate" data-v="login">J’ai déjà un compte</button></div>`;
+  if (kind === 'signup') return `<h2>Créer un compte</h2>${SANS_ABONNEMENT ? '' : '<p>30 jours d’essai gratuit avec toutes les fonctions Pro, sans engagement.</p>'}${m}<form id="signupForm" class="form" novalidate><div class="grid2">${f('g_email', 'Adresse e-mail', 'email', 'autocomplete="email"')}${f('g_password', 'Mot de passe (8 caractères minimum)', 'password', 'autocomplete="new-password" minlength="8"')}${f('g_confirm', 'Confirmer le mot de passe', 'password', 'autocomplete="new-password"')}</div><div class="formbar"><button class="btn primary">Créer mon compte</button></div></form><div class="glinks"><span></span><button class="link" data-a="gate" data-v="login">J’ai déjà un compte</button></div>`;
   if (kind === 'reset') return `<h2>Mot de passe oublié</h2><p>Recevez par e-mail un lien pour choisir un nouveau mot de passe.</p>${m}<form id="resetForm" class="form" novalidate><div class="grid2">${f('g_email', 'Adresse e-mail', 'email', 'autocomplete="email"')}</div><div class="formbar"><button class="btn primary">Recevoir le lien</button></div></form><div class="glinks"><span></span><button class="link" data-a="gate" data-v="login">Retour à la connexion</button></div>`;
   if (kind === 'newpass') return `<h2>Nouveau mot de passe</h2>${m}<form id="newpassForm" class="form" novalidate><div class="grid2">${f('g_password', 'Nouveau mot de passe (8 caractères minimum)', 'password', 'autocomplete="new-password" minlength="8"')}${f('g_confirm', 'Confirmer', 'password', 'autocomplete="new-password"')}</div><div class="formbar"><button class="btn primary">Enregistrer</button></div></form>`;
-  if (kind === 'onboarding') return `<h2>Créez votre agence</h2><p>Votre essai gratuit de 30 jours commence dès maintenant.</p>${m}<form id="onboardForm" class="form" novalidate><div class="grid2"><div class="fld"><label for="g_nom">Nom de l’agence</label><input id="g_nom" name="nom" required placeholder="Agence immobilière…"></div><div class="fld"><label for="g_devise">Devise</label><input id="g_devise" name="devise" list="devisesG" value="FCFA"><datalist id="devisesG"><option value="FCFA"><option value="USD"><option value="CDF"><option value="EUR"><option value="XOF"><option value="XAF"><option value="MAD"><option value="GNF"></datalist></div></div><div class="formbar"><button class="btn primary">Commencer l’essai gratuit</button></div></form><p>Une agence vous a invité ? Son administrateur doit utiliser l’adresse <b style="overflow-wrap:anywhere">${esc(SESSION?.user?.email || '')}</b>. Reconnectez-vous ensuite.</p><div class="glinks"><span></span><button class="link" data-a="logout">Se déconnecter</button></div>`;
+  if (kind === 'onboarding') return `<h2>Créez votre agence</h2>${SANS_ABONNEMENT ? '<p>Donnez un nom à votre agence pour commencer.</p>' : '<p>Votre essai gratuit de 30 jours commence dès maintenant.</p>'}${m}<form id="onboardForm" class="form" novalidate><div class="grid2"><div class="fld"><label for="g_nom">Nom de l’agence</label><input id="g_nom" name="nom" required placeholder="Agence immobilière…"></div><div class="fld"><label for="g_devise">Devise</label><input id="g_devise" name="devise" list="devisesG" value="FCFA"><datalist id="devisesG"><option value="FCFA"><option value="USD"><option value="CDF"><option value="EUR"><option value="XOF"><option value="XAF"><option value="MAD"><option value="GNF"></datalist></div></div><div class="formbar"><button class="btn primary">Commencer l’essai gratuit</button></div></form><p>Une agence vous a invité ? Son administrateur doit utiliser l’adresse <b style="overflow-wrap:anywhere">${esc(SESSION?.user?.email || '')}</b>. Reconnectez-vous ensuite.</p><div class="glinks"><span></span><button class="link" data-a="logout">Se déconnecter</button></div>`;
   return '';
 }
 function showGate(kind, msg) {

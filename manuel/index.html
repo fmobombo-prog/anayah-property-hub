@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anayah Gestim — Manuel de l’utilisateur</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--ink:#15211f;--muted:#4f5d59;--line:#d8dfdb;--paper:#ffffff;--soft:#f3f6f4;--side:#11302d;--accent:#1d5b57;--brass:#9c6d14;--brass-2:#f6eedd;--info-2:#e3ecf6;--bad:#b23b33}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.6 'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif}
+.doc{max-width:900px;margin:0 auto;background:var(--paper);padding:48px 56px 64px}
+h1,h2,h3{line-height:1.25;color:var(--side);font-weight:700}
+h2{font-size:24px;margin:56px 0 12px;padding-top:10px;border-top:3px solid var(--accent)}
+h3{font-size:17px;margin:28px 0 8px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+b,strong{color:var(--side)}
+.k{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:.88em;background:#fff;white-space:nowrap}
+.btn{display:inline-block;border-radius:6px;padding:0 7px;font-size:.9em;font-weight:600;background:var(--accent);color:#fff;white-space:nowrap}
+.btn.o{background:#fff;color:var(--side);border:1px solid var(--line)}
+figure{margin:18px 0 22px;break-inside:avoid}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.note,.att{border-left:4px solid var(--accent);background:#eef5f3;padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;break-inside:avoid}
+.att{border-color:var(--brass);background:var(--brass-2)}
+.note p,.att p{margin:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--side)}
+.cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:40px 0}
+.cover .logo{display:flex;align-items:center;gap:16px}
+.cover h1{font-size:44px;margin:0;color:var(--side)}
+.cover .sub{font-size:20px;color:var(--muted);margin:0}
+.cover .meta{color:var(--muted);font-size:14px;margin-top:40px}
+.toc{columns:2;column-gap:40px;padding-left:20px}
+.toc li{break-inside:avoid}
+.chap{color:var(--brass);font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:2px}
+.steps li{margin:6px 0}
+.print{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 14px/1 inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+@media (max-width:700px){.doc{padding:28px 18px 48px}.toc{columns:1}.cover h1{font-size:34px}table{font-size:13px}}
+@media print{
+  @page{size:A4;margin:16mm 15mm 18mm}
+  body{background:#fff;font-size:11pt}
+  .doc{max-width:none;padding:0}
+  .print{display:none}
+  .cover{min-height:250mm;break-after:page}
+  .tocpage{break-after:page}
+  h2{break-before:page;margin-top:0;border-top:0;padding-top:0}
+  h2,h3{break-after:avoid}
+  figure img{max-height:118mm;width:auto;max-width:100%;margin:0 auto}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Imprimer / PDF</button>
+<main class="doc">
+
+<section class="cover">
+  <div class="logo">
+    <svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true" style="color:#11302d"><rect x="1" y="1" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="18" y="1" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="1" y="18" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="18" y="18" width="15" height="15" rx="2" fill="#c9962f"/></svg>
+    <div><h1>Anayah Gestim</h1><p class="sub">Gestion immobilière</p></div>
+  </div>
+  <p style="font-size:26px;margin:24px 0 0;color:var(--side);font-weight:600">Manuel de l’utilisateur</p>
+  <p class="sub" style="font-size:16px">Ventes de terrains, locations, factures certifiées, espaces communs, syndic et maintenance : le guide complet, écran par écran.</p>
+  <p class="meta">Version 1.0 — novembre 2026<br>Les écrans illustrant ce manuel montrent une agence fictive (« Agence Les Manguiers ») : les noms, montants et adresses sont des exemples.</p>
+</section>
+
+<section class="tocpage">
+<h2 style="break-before:auto">Sommaire</h2>
+<ol class="toc">
+  <li><a href="#presentation">Présentation</a></li>
+  <li><a href="#connexion">Se connecter</a></li>
+  <li><a href="#ecran">Se repérer dans l’écran</a></li>
+  <li><a href="#demarrer">Bien démarrer</a></li>
+  <li><a href="#tableau">Tableau de bord</a></li>
+  <li><a href="#cites">Cités &amp; programmes</a></li>
+  <li><a href="#lots">Lots &amp; terrains</a></li>
+  <li><a href="#ventes">Ventes de terrains</a></li>
+  <li><a href="#locations">Locations</a></li>
+  <li><a href="#factures">Factures &amp; certification SFEC</a></li>
+  <li><a href="#espaces">Espaces communs</a></li>
+  <li><a href="#syndic">Syndic &amp; charges</a></li>
+  <li><a href="#maintenance">Maintenance</a></li>
+  <li><a href="#tiers">Clients &amp; tiers</a></li>
+  <li><a href="#parametres">Paramètres et sauvegardes</a></li>
+  <li><a href="#equipe">Équipe et rôles</a></li>
+  <li><a href="#abonnement">Abonnement (version en ligne)</a></li>
+  <li><a href="#documents">Documents et exports</a></li>
+  <li><a href="#faq">Questions fréquentes</a></li>
+</ol>
+</section>
+
+<h2 id="presentation"><span class="chap">Chapitre 1</span>Présentation</h2>
+<p><b>Anayah Gestim</b> réunit dans un seul outil toute la gestion d’un promoteur ou d’une agence immobilière : le patrimoine (cités, lots et terrains), le commercial (ventes, locations, factures) et la vie des cités (espaces communs, syndic, maintenance).</p>
+<table>
+<tr><th>Module</th><th>À quoi il sert</th></tr>
+<tr><td>Tableau de bord</td><td>Les chiffres du mois, les encaissements sur 12 mois et les clients à relancer.</td></tr>
+<tr><td>Cités &amp; programmes</td><td>Vos programmes immobiliers, leur phase et leur plan de lotissement.</td></tr>
+<tr><td>Lots &amp; terrains</td><td>Chaque bien : surface, prix, titre foncier, statut.</td></tr>
+<tr><td>Ventes de terrains</td><td>Ventes au comptant ou échelonnées, échéanciers, paiements, relevés de compte.</td></tr>
+<tr><td>Locations</td><td>Baux, loyers mois par mois, impayés, quittances.</td></tr>
+<tr><td>Factures &amp; SFEC</td><td>Factures numérotées et certifiées auprès de la DGID (Congo), avoirs.</td></tr>
+<tr><td>Espaces communs</td><td>Salles, piscines, terrains : réservations sans conflit de créneau.</td></tr>
+<tr><td>Syndic &amp; charges</td><td>Cotisations des lots, dépenses communes, solde de chaque cité.</td></tr>
+<tr><td>Maintenance</td><td>Suivi des interventions, de la déclaration à la fin des travaux.</td></tr>
+<tr><td>Clients &amp; tiers</td><td>Acquéreurs, locataires, propriétaires, prestataires et prospects.</td></tr>
+</table>
+<h3>Les deux éditions</h3>
+<ul>
+  <li><b>Version en ligne</b> : chaque agence souscrit un abonnement (essai gratuit de 30 jours, puis formule Essentiel, Pro ou Entreprise). Le chapitre <a href="#abonnement">Abonnement</a> la concerne.</li>
+  <li><b>Version installée</b> (sur le serveur de votre entreprise) : aucune formule ni échéance, toutes les fonctions sont incluses et sans limite. Le menu <i>Abonnement</i> n’y apparaît pas ; ignorez simplement les passages qui en parlent.</li>
+</ul>
+<p>Dans les deux cas, les données de l’agence sont enregistrées sur le serveur et partagées en temps réel entre les membres de l’équipe ; elles ne sont visibles que par eux.</p>
+
+<h2 id="connexion"><span class="chap">Chapitre 2</span>Se connecter</h2>
+<figure><img src="img/01-connexion.webp" alt="Écran de connexion"><figcaption>L’écran de connexion.</figcaption></figure>
+<h3>Se connecter</h3>
+<ol class="steps">
+  <li>Saisissez votre <b>adresse e-mail</b> et votre <b>mot de passe</b>.</li>
+  <li>Cliquez sur <span class="btn">Se connecter</span>. Le tableau de bord de votre agence s’ouvre.</li>
+</ol>
+<h3>Créer un compte</h3>
+<ol class="steps">
+  <li>Cliquez sur <b>Créer un compte</b>, saisissez votre e-mail et un mot de passe (8 caractères minimum).</li>
+  <li>Selon la configuration, un e-mail de confirmation peut vous être envoyé : cliquez sur le lien qu’il contient.</li>
+  <li>À la première connexion, donnez un <b>nom à votre agence</b> et choisissez la devise (FCFA par défaut). Vous en êtes l’administrateur.</li>
+</ol>
+<div class="note"><p>Si un collègue vous a déjà invité, créez votre compte <b>avec l’adresse qu’il a indiquée</b> : vous entrez directement dans son agence, sans en créer une nouvelle.</p></div>
+<h3>Mot de passe oublié</h3>
+<figure><img src="img/02-mot-de-passe.webp" alt="Mot de passe oublié"><figcaption>Demande d’un lien de réinitialisation.</figcaption></figure>
+<ol class="steps">
+  <li>Sur l’écran de connexion, cliquez sur <b>Mot de passe oublié ?</b></li>
+  <li>Saisissez votre adresse e-mail puis <span class="btn">Recevoir le lien</span>.</li>
+  <li>Ouvrez l’e-mail reçu et cliquez sur le lien : l’application vous demande un <b>nouveau mot de passe</b> à saisir deux fois.</li>
+</ol>
+<h3>Changer d’agence, se déconnecter</h3>
+<ul>
+  <li>Le bas du menu de gauche rappelle l’agence ouverte, votre formule et votre adresse e-mail. Si vous êtes membre de plusieurs agences, un lien <b>Changer d’agence</b> y apparaît.</li>
+  <li><b>Se déconnecter</b> se trouve dans <b>Paramètres</b>, rubrique <i>Compte</i>.</li>
+</ul>
+
+<h2 id="ecran"><span class="chap">Chapitre 3</span>Se repérer dans l’écran</h2>
+<figure><img src="img/03-tableau-de-bord.webp" alt="Organisation de l’écran"><figcaption>Menu des modules à gauche, page de travail à droite, bouton d’aide « ? » en haut à droite.</figcaption></figure>
+<ul>
+  <li><b>Le menu de gauche</b> regroupe les modules : Pilotage, Patrimoine, Commercial, Vie des cités, Contacts et Compte. Sur téléphone, il passe en haut de l’écran.</li>
+  <li><b>En haut de chaque page</b> : le nom du module et ses boutons d’action (<span class="btn">+ Nouveau…</span>, <span class="btn o">Exporter CSV</span>).</li>
+  <li><b>Les listes</b> proposent une recherche, des filtres et des onglets (par exemple <i>Toutes, En cours, En retard, Soldé</i> pour les ventes).</li>
+  <li><b>Cliquer sur une ligne</b> ouvre sa <b>fiche</b> dans un panneau à droite : tout le détail, et les actions (enregistrer un paiement, modifier, télécharger un document).</li>
+  <li>La touche <span class="k">Échap</span> ou la croix ferme une fenêtre ou une fiche.</li>
+  <li>Le bouton <span class="k">?</span> ouvre le guide rapide intégré, avec un lien vers ce manuel.</li>
+  <li>Un <b>bandeau</b> sous le titre signale ce qui demande votre attention (accès en lecture seule, échéance d’abonnement…).</li>
+  <li>L’affichage passe automatiquement en <b>thème sombre</b> si votre ordinateur ou votre téléphone est réglé ainsi.</li>
+</ul>
+<div class="note"><p>Les champs marqués d’un astérisque <b>*</b> sont obligatoires. Les montants s’affichent dans la devise de l’agence (réglée dans Paramètres).</p></div>
+
+<h2 id="demarrer"><span class="chap">Chapitre 4</span>Bien démarrer</h2>
+<p>Pour une nouvelle agence, l’ordre de saisie le plus simple est :</p>
+<ol class="steps">
+  <li><b>Paramètres</b> : nom, devise, téléphone et adresse de l’agence (ils figurent sur les quittances et relevés).</li>
+  <li><b>Cités &amp; programmes</b> : créez vos cités.</li>
+  <li><b>Lots &amp; terrains</b> : ajoutez les lots de chaque cité.</li>
+  <li><b>Clients &amp; tiers</b> : enregistrez acquéreurs, locataires et prestataires (vous pouvez aussi le faire au fil de l’eau).</li>
+  <li><b>Ventes</b> et <b>Locations</b> : saisissez les contrats en cours, puis les paiements déjà reçus.</li>
+  <li><b>Équipe</b> : invitez vos collègues.</li>
+</ol>
+<div class="att"><p><b>Pour découvrir l’application sans rien saisir</b> : dans Paramètres, rubrique <i>Données d’exemple</i>, cliquez sur <span class="btn">Charger l’agence exemple</span>. Une cité fictive complète est ajoutée (lots, ventes, locations, syndic, maintenance), marquée « exemple ». Le bouton <span class="btn o">Supprimer les exemples</span> la retire ensuite sans toucher à vos propres saisies.</p></div>
+
+<h2 id="tableau"><span class="chap">Chapitre 5</span>Tableau de bord</h2>
+<figure><img src="img/03-tableau-de-bord.webp" alt="Tableau de bord"><figcaption>Le tableau de bord de l’agence.</figcaption></figure>
+<ul>
+  <li><b>Encaissé ce mois</b> : ventes, loyers, cotisations et réservations reçus dans le mois.</li>
+  <li><b>Reste à encaisser — ventes</b>, avec la part déjà <b>en retard</b> (en rouge).</li>
+  <li><b>Loyers du mois</b> : reçus et attendus, avec les impayés cumulés.</li>
+  <li><b>Occupation locative</b> : part des biens destinés à la location qui sont loués.</li>
+  <li><b>Encaissements des 12 derniers mois</b> : graphique par nature (ventes, loyers, syndic &amp; espaces).</li>
+  <li><b>À relancer</b> : les sept plus gros retards (ventes et loyers), du plus gros montant au plus petit. Cliquez sur le montant pour ouvrir la vente ou le bail.</li>
+  <li><b>Portefeuille de lots</b> : par cité, le nombre de lots disponibles, réservés, vendus et loués.</li>
+  <li><b>Vie des cités</b> : interventions ouvertes (dont prioritaires) et prochaines réservations d’espaces.</li>
+</ul>
+<p>Les boutons <span class="btn">+ Nouvelle vente</span> et <span class="btn o">+ Nouveau bail</span> permettent de saisir directement les opérations les plus courantes.</p>
+
+<h2 id="cites"><span class="chap">Chapitre 6</span>Cités &amp; programmes</h2>
+<figure><img src="img/04-cites.webp" alt="Liste des cités"><figcaption>Chaque cité affiche sa phase, son nombre de lots, sa surface et le montant déjà vendu.</figcaption></figure>
+<h3>Créer une cité</h3>
+<ol class="steps">
+  <li>Cliquez sur <span class="btn">+ Nouvelle cité</span>.</li>
+  <li>Renseignez le <b>nom</b> (obligatoire), la ville, le quartier, la superficie totale en hectares et le promoteur.</li>
+  <li>Choisissez la <b>phase du programme</b> : <i>Étude &amp; lotissement</i>, <i>Viabilisation</i>, <i>Commercialisation</i> ou <i>Livrée</i>.</li>
+  <li>Indiquez la <b>cotisation syndic mensuelle par lot</b> : elle sert au calcul des appels de charges (chapitre Syndic).</li>
+  <li><span class="btn">Enregistrer</span>.</li>
+</ol>
+<h3>La fiche d’une cité</h3>
+<figure><img src="img/05-fiche-cite.webp" alt="Fiche d’une cité"><figcaption>Le plan de lotissement colore chaque îlot selon le statut de ses lots.</figcaption></figure>
+<p>La fiche présente les chiffres de la cité, son <b>plan de lotissement</b> (les lots regroupés par îlot, colorés selon leur statut : disponible, réservé, vendu, loué, indisponible), ses espaces communs et vos notes. Le bouton <span class="btn">+ Ajouter un lot</span> crée un lot déjà rattaché à la cité.</p>
+<div class="note"><p>Une cité qui contient des lots ne peut pas être supprimée : supprimez ou déplacez d’abord ses lots.</p></div>
+
+<h2 id="lots"><span class="chap">Chapitre 7</span>Lots &amp; terrains</h2>
+<figure><img src="img/06-lots.webp" alt="Liste des lots"><figcaption>La liste des lots, avec filtres par cité, statut et type.</figcaption></figure>
+<h3>Créer un lot</h3>
+<p>Cliquez sur <span class="btn">+ Nouveau lot</span> et renseignez :</p>
+<ul>
+  <li>la <b>référence</b> (ex. A-012) et la <b>cité</b> (obligatoires) ;</li>
+  <li>l’<b>îlot</b> ou bloc, le <b>type de bien</b> (terrain nu, terrain viabilisé, villa, appartement, duplex, local commercial, bureau, entrepôt) ;</li>
+  <li>la <b>surface</b> en m² et le <b>numéro de titre foncier</b> ou de parcelle ;</li>
+  <li>le <b>prix de vente</b> (le prix au m² est calculé) et le <b>loyer mensuel indicatif</b> ;</li>
+  <li>le <b>statut</b>.</li>
+</ul>
+<h3>Statuts mis à jour automatiquement</h3>
+<table>
+<tr><th>Événement</th><th>Statut du lot</th></tr>
+<tr><td>Une vente est enregistrée</td><td>Vendu</td></tr>
+<tr><td>Un bail actif est enregistré</td><td>Loué</td></tr>
+<tr><td>La vente est supprimée, ou le dernier bail actif du lot</td><td>Disponible</td></tr>
+</table>
+<p>Les statuts <i>Réservé</i> et <i>Indisponible</i> se choisissent à la main (option posée, lot gelé…).</p>
+<p>Sur la ligne d’un lot disponible, les boutons <span class="btn o">Vendre</span> et <span class="btn o">Louer</span> ouvrent directement une vente ou un bail pour ce lot, avec le prix ou le loyer pré-remplis.</p>
+
+<h2 id="ventes"><span class="chap">Chapitre 8</span>Ventes de terrains</h2>
+<figure><img src="img/07-ventes.webp" alt="Liste des ventes"><figcaption>Chiffre d’affaires signé, encaissé et reste à encaisser ; chaque vente montre sa progression.</figcaption></figure>
+<h3>Enregistrer une vente</h3>
+<figure><img src="img/09-nouvelle-vente.webp" alt="Formulaire de vente"><figcaption>Le formulaire de vente.</figcaption></figure>
+<ol class="steps">
+  <li>Cliquez sur <span class="btn">+ Nouvelle vente</span> (ou sur <span class="btn o">Vendre</span> depuis un lot).</li>
+  <li>Choisissez le <b>lot vendu</b> et l’<b>acquéreur</b>, la <b>date de signature</b> et le <b>prix convenu</b>.</li>
+  <li>Choisissez la modalité :
+    <ul>
+      <li><b>Comptant</b> : une seule échéance, à la date de signature ;</li>
+      <li><b>Échelonné</b> : indiquez l’<b>acompte</b> à la signature, le <b>nombre de mensualités</b> et la <b>date de la 1re mensualité</b>.</li>
+    </ul></li>
+  <li>Ajoutez si besoin le notaire ou la référence de l’acte, puis <span class="btn">Enregistrer</span>.</li>
+</ol>
+<p>L’acompte est enregistré comme premier paiement. Le lot passe au statut <b>Vendu</b>.</p>
+<h3>L’échéancier</h3>
+<figure><img src="img/08-fiche-vente.webp" alt="Fiche d’une vente"><figcaption>La fiche d’une vente : chiffres clés, échéancier et paiements reçus.</figcaption></figure>
+<p>Le reste du prix (prix − acompte) est réparti en mensualités égales ; la dernière absorbe l’arrondi. Les paiements reçus sont affectés aux échéances <b>dans l’ordre</b>, la plus ancienne d’abord. Chaque échéance prend l’un de ces états :</p>
+<table>
+<tr><th>État</th><th>Signification</th></tr>
+<tr><td>Payée</td><td>Entièrement couverte par les paiements reçus.</td></tr>
+<tr><td>Partielle</td><td>Couverte en partie.</td></tr>
+<tr><td>En retard</td><td>Date dépassée et rien de reçu pour cette échéance.</td></tr>
+<tr><td>À venir</td><td>Date pas encore atteinte.</td></tr>
+</table>
+<p>La vente elle-même est <b>En cours</b>, <b>En retard</b> (une somme échue reste due) ou <b>Soldée</b> (tout est payé). Ces mêmes mots servent d’onglets dans la liste.</p>
+<h3>Enregistrer un paiement</h3>
+<ol class="steps">
+  <li>Ouvrez la fiche de la vente, puis <span class="btn">+ Enregistrer un paiement</span>.</li>
+  <li>Indiquez la date, le montant, le mode (espèces, virement, Mobile money, chèque) et la référence du reçu ou de la transaction.</li>
+  <li>L’échéancier se met à jour aussitôt. Un paiement saisi par erreur se retire avec <b>Retirer</b> sur sa ligne.</li>
+</ol>
+<h3>Relevé de compte et facture</h3>
+<ul>
+  <li><span class="btn o">Relevé de compte</span> télécharge le relevé de l’acquéreur : échéancier, paiements reçus, reste à payer et montant en retard.</li>
+  <li><b>Facturer</b>, sur la ligne d’un paiement, émet la facture correspondante (chapitre <a href="#factures">Factures</a>).</li>
+</ul>
+
+<h2 id="locations"><span class="chap">Chapitre 9</span>Locations</h2>
+<figure><img src="img/10-locations.webp" alt="Liste des baux"><figcaption>Baux actifs, impayés cumulés et cautions détenues.</figcaption></figure>
+<h3>Créer un bail</h3>
+<ol class="steps">
+  <li><span class="btn">+ Nouveau bail</span> (ou <span class="btn o">Louer</span> depuis un lot).</li>
+  <li>Choisissez le <b>bien loué</b> et le <b>locataire</b>, la <b>date d’entrée</b> et le <b>loyer mensuel</b>.</li>
+  <li>Complétez les <b>charges mensuelles</b>, la <b>caution</b> et la <b>durée</b> en mois (laissez vide pour une durée indéterminée).</li>
+  <li><span class="btn">Enregistrer</span> : le lot passe au statut <b>Loué</b>.</li>
+</ol>
+<h3>Les loyers mois par mois</h3>
+<figure><img src="img/11-fiche-bail.webp" alt="Fiche d’un bail"><figcaption>Chaque mois du bail est marqué Payé, Partiel ou Impayé.</figcaption></figure>
+<p>À partir de la date d’entrée, l’application attend chaque mois le <b>loyer + charges</b>. Chaque mois apparaît en vert (<b>Payé</b>), orange (<b>Partiel</b>) ou rouge (<b>Impayé</b>). Les impayés s’additionnent dans la liste et remontent au tableau de bord.</p>
+<ol class="steps">
+  <li>Dans la fiche du bail, cliquez sur <span class="btn">+ Encaisser un loyer</span> : le premier mois non soldé et le montant restant sont pré-remplis.</li>
+  <li>Vérifiez le mois concerné, le montant, la date et le mode, puis enregistrez.</li>
+  <li>Sur la ligne du paiement : <span class="btn o">Quittance</span> télécharge la quittance de loyer, <span class="btn o">Facturer</span> émet la facture.</li>
+</ol>
+<h3>Fin de bail</h3>
+<p>Ouvrez <span class="btn o">Modifier le bail</span> et passez le statut à <b>Résilié</b> (indiquez la date de sortie) ou <b>Terminé</b>. Les loyers ne sont plus attendus après la date de sortie ou la fin de la durée. Les onglets <i>Actifs, Impayés, Résiliés, Terminés, Tous</i> filtrent la liste.</p>
+
+<h2 id="factures"><span class="chap">Chapitre 10</span>Factures &amp; certification SFEC</h2>
+<p>Ce module émet des <b>factures numérotées sans trou</b> et les fait certifier par le <b>SFEC</b>, le système de facturation électronique certifiée de la DGID (Congo). Il fonctionne avec le stockage en ligne de l’agence.</p>
+<figure><img src="img/12-factures.webp" alt="Liste des factures"><figcaption>La liste des factures, avec leur état de certification.</figcaption></figure>
+<h3>Émettre une facture</h3>
+<figure><img src="img/14-facturer.webp" alt="Émettre une facture"><figcaption>La facture reprend le client, la désignation et le montant de l’encaissement.</figcaption></figure>
+<ol class="steps">
+  <li>Partez d’un encaissement : un <b>loyer</b> (fiche du bail), un <b>versement</b> sur une vente ou une <b>cotisation</b> du syndic, et cliquez sur <span class="btn o">Facturer</span>.</li>
+  <li>Vérifiez le <b>client</b>, son <b>type</b> (particulier, entreprise, administration, étranger), son <b>NIU</b> et son <b>RCCM</b>, et s’il est assujetti à la TVA.</li>
+  <li>Vérifiez la <b>désignation</b>, le <b>montant TTC</b> encaissé et le taux de <b>TVA</b> (0 %, 5 % ou 18 %) : le hors-taxe est calculé à partir du TTC.</li>
+  <li>Laissez cochée la case <b>Certifier immédiatement auprès du SFEC</b>, puis <span class="btn">Émettre la facture</span>.</li>
+</ol>
+<p>La facture reçoit un numéro définitif de la forme <b>FA-année-numéro</b>.</p>
+<div class="att"><p>Le <b>NIU</b> (16 ou 17 caractères) est <b>obligatoire</b> pour un client entreprise ou administration. Pour ne pas le ressaisir, renseignez-le une fois pour toutes dans la fiche du client (chapitre <a href="#tiers">Clients &amp; tiers</a>).</p></div>
+<h3>États de certification</h3>
+<table>
+<tr><th>État</th><th>Que faire</th></tr>
+<tr><td>Non certifiée</td><td>Cliquez sur <span class="btn">Certifier</span>.</td></tr>
+<tr><td>SFEC en attente</td><td>Le service de la DGID n’a pas encore répondu : réessayez plus tard ; le bouton d’erreur affiche le détail.</td></tr>
+<tr><td>Certifiée SFEC</td><td>Rien : le code de certification et le QR code figurent sur la facture imprimée.</td></tr>
+<tr><td>Rejetée SFEC</td><td>Consultez le motif (bouton d’erreur), corrigez par un avoir puis refacturez.</td></tr>
+</table>
+<h3>Corriger une facture : l’avoir</h3>
+<p>Une facture émise <b>ne se modifie plus et ne se supprime pas</b> (exigence de la DGID). En cas d’erreur, cliquez sur <b>Avoir</b> sur sa ligne, indiquez le motif : un avoir de même montant annule la facture. Émettez ensuite une nouvelle facture correcte.</p>
+<h3>Imprimer</h3>
+<p><span class="btn o">Imprimer</span> télécharge la facture (ou l’avoir) prête à imprimer ou à enregistrer en PDF.</p>
+<h3>Réglages SFEC (administrateur)</h3>
+<figure><img src="img/13-reglages-sfec.webp" alt="Réglages SFEC"><figcaption>L’onglet Réglages SFEC.</figcaption></figure>
+<ul>
+  <li><b>Environnement</b> : <i>Simulation</i> (essai interne), <i>Test DGID</i> (sandbox) ou <i>Production DGID</i>. Restez en simulation tant que la DGID ne vous a pas remis vos accès.</li>
+  <li><b>Clé d’accès SFEC</b> : fournie par la DGID. Elle est conservée chiffrée sur le serveur et n’est jamais réaffichée ; laissez le champ vide pour conserver la clé enregistrée.</li>
+  <li><b>Certification</b> : activée ou désactivée.</li>
+</ul>
+<div class="att"><p>En <b>simulation</b>, les factures portent la mention « SIMULATION — document d’essai sans valeur fiscale ». Ne les remettez pas à vos clients comme factures officielles.</p></div>
+<p>À préparer avec la DGID : le NIU de l’agence et son inscription au SFEC, une clé d’accès de test puis de production, et le NIU de chaque client entreprise ou administration.</p>
+
+<h2 id="espaces"><span class="chap">Chapitre 11</span>Espaces communs</h2>
+<figure><img src="img/15-espaces.webp" alt="Espaces communs"><figcaption>Les espaces communs et les réservations à venir.</figcaption></figure>
+<h3>Créer un espace</h3>
+<p><span class="btn">+ Nouvel espace commun</span> : nom, cité, type (salle polyvalente, piscine, terrain de sport, aire de jeux, jardin, parking, salle de sport, lieu de culte…), capacité, <b>tarif de réservation</b>, horaires d’ouverture, état (<i>Ouvert, Fermé, En travaux</i>) et règlement.</p>
+<h3>Réserver</h3>
+<figure><img src="img/16-fiche-espace.webp" alt="Fiche d’un espace"><figcaption>La fiche d’un espace : réservations, recettes et règlement.</figcaption></figure>
+<ol class="steps">
+  <li>Ouvrez l’espace et cliquez sur <span class="btn">+ Nouvelle réservation</span>.</li>
+  <li>Indiquez la date, les heures de début et de fin, le <b>bénéficiaire</b> (résident, lot), l’objet et le montant facturé.</li>
+  <li>Choisissez le statut : <i>Confirmée</i>, <i>En attente</i> ou <i>Annulée</i>.</li>
+</ol>
+<div class="note"><p>L’application <b>refuse deux réservations qui se chevauchent</b> le même jour dans le même espace. Une réservation annulée libère le créneau.</p></div>
+
+<h2 id="syndic"><span class="chap">Chapitre 12</span>Syndic &amp; charges</h2>
+<figure><img src="img/17-syndic.webp" alt="Syndic et charges"><figcaption>La situation des syndics de l’année, puis les dépenses et les cotisations.</figcaption></figure>
+<p>Le tableau <b>Situation des syndics</b> présente, pour chaque cité : les lots assujettis (vendus ou loués), l’appel mensuel (cotisation par lot × lots), le <b>taux de recouvrement</b> du mois, les cotisations encaissées et les dépenses de l’année, et le <b>solde</b> (en rouge s’il est négatif).</p>
+<h3>Encaisser une cotisation</h3>
+<p><span class="btn o">+ Encaisser une cotisation</span> : cité, lot, mois concerné, montant, date et mode d’encaissement. Une cotisation peut ensuite être facturée.</p>
+<h3>Enregistrer une dépense commune</h3>
+<p><span class="btn">+ Nouvelle dépense commune</span> : libellé, cité, catégorie (gardiennage, électricité, eau, espaces verts, nettoyage, voirie, assurance, honoraires, travaux…), montant, date, fournisseur et règlement (<i>À payer</i> ou <i>Payée</i>).</p>
+<p>Les onglets <i>Dépenses communes</i> et <i>Cotisations encaissées</i> affichent le détail.</p>
+
+<h2 id="maintenance"><span class="chap">Chapitre 13</span>Maintenance</h2>
+<figure><img src="img/18-maintenance.webp" alt="Maintenance"><figcaption>Les interventions rangées en colonnes, de la déclaration à la fin des travaux.</figcaption></figure>
+<ol class="steps">
+  <li><span class="btn">+ Nouvelle intervention</span> : objet, cité, lieu précis (lot, espace, voie), corps de métier, <b>priorité</b> (basse, normale, haute, urgente), prestataire, date prévue et coût.</li>
+  <li>L’intervention avance de colonne en colonne : <b>Signalée → Planifiée → En cours → Terminée</b>. Les flèches sur la carte la font avancer ou reculer d’une étape.</li>
+</ol>
+<p>Les interventions ouvertes et prioritaires apparaissent au tableau de bord.</p>
+
+<h2 id="tiers"><span class="chap">Chapitre 14</span>Clients &amp; tiers</h2>
+<figure><img src="img/19-tiers.webp" alt="Clients et tiers"><figcaption>Le répertoire, avec le montant dû par chacun.</figcaption></figure>
+<p><span class="btn">+ Nouveau tiers</span> : nom ou raison sociale, catégorie (<i>Acquéreur, Locataire, Propriétaire, Prestataire, Prospect</i>), téléphone, e-mail, pièce d’identité ou RCCM, adresse. Pour la facturation : type de client, <b>NIU</b>, RCCM et assujettissement à la TVA.</p>
+<figure><img src="img/20-fiche-tiers.webp" alt="Fiche d’un tiers"><figcaption>La fiche regroupe les achats, locations et sommes dues du contact.</figcaption></figure>
+<p>La fiche affiche le montant dû, les achats et locations du contact. Les boutons <b>Copier le numéro</b> et <b>Copier l’e-mail</b> facilitent les relances.</p>
+<div class="note"><p>Un contact lié à une vente ou à un bail ne peut pas être supprimé tant que ceux-ci existent.</p></div>
+
+<h2 id="parametres"><span class="chap">Chapitre 15</span>Paramètres et sauvegardes</h2>
+<figure><img src="img/21-parametres.webp" alt="Paramètres"><figcaption>Coordonnées de l’agence, données et compte.</figcaption></figure>
+<ul>
+  <li><b>Agence</b> : nom, <b>devise</b>, téléphone et adresse. Ils apparaissent sur les quittances, relevés et factures.</li>
+  <li><b>Sauvegarde complète</b> : <span class="btn o">Télécharger</span> enregistre toutes les données de l’agence dans un fichier JSON. Faites-le régulièrement et gardez le fichier en lieu sûr.</li>
+  <li><b>Importer une sauvegarde</b> : reprend un fichier JSON (par exemple pour passer d’une installation à une autre). Les enregistrements importés s’ajoutent ou remplacent ceux qui portent le même identifiant.</li>
+  <li><b>Données d’exemple</b> : charger ou supprimer l’agence exemple.</li>
+  <li><b>Compte</b> : votre adresse, votre rôle et <span class="btn o">Se déconnecter</span>.</li>
+</ul>
+
+<h2 id="equipe"><span class="chap">Chapitre 16</span>Équipe et rôles</h2>
+<figure><img src="img/22-equipe.webp" alt="Équipe"><figcaption>Les membres de l’agence et les invitations en attente.</figcaption></figure>
+<h3>Ajouter un collègue (administrateur)</h3>
+<ol class="steps">
+  <li>Dans <b>Équipe</b>, saisissez l’<b>adresse e-mail</b> du collègue et choisissez son <b>rôle</b>, puis <span class="btn">Ajouter</span>.</li>
+  <li>Le collègue crée son compte sur Anayah Gestim <b>avec cette adresse</b> : il accède directement à l’agence.</li>
+  <li>Tant qu’il n’a pas créé son compte, l’invitation reste <i>en attente</i> ; vous pouvez l’annuler.</li>
+</ol>
+<table>
+<tr><th>Rôle</th><th>Droits</th></tr>
+<tr><td>Administrateur</td><td>Tout, plus l’équipe, les réglages SFEC et l’abonnement.</td></tr>
+<tr><td>Gestionnaire</td><td>Saisie et modification de toutes les données.</td></tr>
+<tr><td>Consultation</td><td>Lecture seule : rien ne peut être saisi ni modifié.</td></tr>
+</table>
+<p><b>Retirer</b> enlève l’accès d’un membre ; ses saisies sont conservées. Un membre peut aussi quitter l’agence lui-même.</p>
+
+<h2 id="abonnement"><span class="chap">Chapitre 17</span>Abonnement (version en ligne)</h2>
+<div class="note"><p>Ce chapitre ne concerne pas la <b>version installée</b> sur le serveur de votre entreprise, qui n’a ni abonnement ni limite.</p></div>
+<figure><img src="img/23-abonnement.webp" alt="Abonnement"><figcaption>Formule actuelle, consommation, formules disponibles et historique des paiements.</figcaption></figure>
+<ul>
+  <li>Chaque agence démarre par <b>30 jours d’essai gratuit</b> avec toutes les fonctions de la formule Pro.</li>
+  <li>Trois formules : <b>Essentiel</b>, <b>Pro</b> et <b>Entreprise</b>. Elles diffèrent par le nombre de cités, de lots et d’utilisateurs, et par les fonctions incluses (exports, quittances et relevés, module Syndic, support prioritaire). Le paiement annuel offre des mois gratuits.</li>
+  <li>Les jauges indiquent votre consommation (cités, lots, utilisateurs) par rapport aux limites de votre formule.</li>
+</ul>
+<h3>Payer ou renouveler</h3>
+<ol class="steps">
+  <li>Réglez par Mobile money ou virement selon les instructions affichées.</li>
+  <li>Cliquez sur <span class="btn">Déclarer un paiement</span> (ou sur le bouton de la formule choisie) : choisissez la formule et la durée (1 mois ou 12 mois), vérifiez le montant affiché, puis indiquez le mode de paiement et la <b>référence de la transaction</b>.</li>
+  <li>Le paiement apparaît <i>En attente</i> ; l’abonnement est prolongé dès sa validation.</li>
+</ol>
+<h3>À l’échéance</h3>
+<p>Vous disposez de <b>7 jours de grâce</b>. Ensuite, l’application passe en <b>lecture seule</b> : vos données restent consultables et exportables, rien n’est supprimé. Un paiement validé rétablit l’accès complet.</p>
+
+<h2 id="documents"><span class="chap">Chapitre 18</span>Documents et exports</h2>
+<table>
+<tr><th>Document</th><th>Où le trouver</th></tr>
+<tr><td>Relevé de compte acquéreur</td><td>Fiche de la vente → Relevé de compte</td></tr>
+<tr><td>Quittance de loyer</td><td>Fiche du bail → ligne du paiement → Quittance</td></tr>
+<tr><td>Facture ou avoir</td><td>Factures &amp; SFEC → Imprimer</td></tr>
+<tr><td>Export CSV d’une liste</td><td>Bouton Exporter CSV en haut de chaque module</td></tr>
+<tr><td>Sauvegarde complète (JSON)</td><td>Paramètres → Sauvegarde complète</td></tr>
+</table>
+<ul>
+  <li>Les documents se téléchargent en <b>HTML</b> : ouvrez le fichier, puis <span class="k">Ctrl</span>+<span class="k">P</span> pour l’imprimer ou choisissez « Enregistrer au format PDF ».</li>
+  <li>Les fichiers <b>CSV</b> utilisent le séparateur « ; » et s’ouvrent directement dans Excel.</li>
+</ul>
+
+<h2 id="faq"><span class="chap">Chapitre 19</span>Questions fréquentes</h2>
+<h3>Je ne peux rien modifier : les boutons ont disparu.</h3>
+<p>Votre rôle est <i>Consultation</i>, ou (version en ligne) l’abonnement de l’agence est expiré. Le bandeau en haut de l’écran l’indique. Demandez à l’administrateur de changer votre rôle ou de renouveler l’abonnement.</p>
+<h3>Je ne peux pas supprimer une cité, un lot ou un client.</h3>
+<p>Il est encore lié à des lots, une vente ou un bail. Supprimez d’abord ceux-ci (chapitre concerné).</p>
+<h3>Le lot est resté « Vendu » alors que la vente a été annulée.</h3>
+<p>Supprimer la vente remet le lot « Disponible ». Si vous avez seulement modifié la vente, changez le statut du lot à la main.</p>
+<h3>Un paiement a été saisi deux fois.</h3>
+<p>Dans la fiche de la vente ou du bail, cliquez sur <b>Retirer</b> sur la ligne en trop.</p>
+<h3>Je me suis trompé sur une facture.</h3>
+<p>Elle ne se modifie pas : émettez un <b>avoir</b>, puis une nouvelle facture.</p>
+<h3>Mon collègue ne voit pas l’agence.</h3>
+<p>Vérifiez qu’il a créé son compte avec <b>exactement</b> l’adresse e-mail que vous avez invitée (onglet Équipe, invitations en attente).</p>
+<h3>J’ai oublié mon mot de passe.</h3>
+<p>Utilisez <b>Mot de passe oublié ?</b> sur l’écran de connexion (chapitre 2). Si l’e-mail n’arrive pas, regardez dans les courriers indésirables.</p>
+<h3>Les modifications d’un collègue n’apparaissent pas.</h3>
+<p>Elles s’affichent en temps réel. Si la connexion a été coupée, rechargez la page (<span class="k">F5</span>).</p>
+
+<p style="margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px">Anayah Gestim — Manuel de l’utilisateur, version 1.0, novembre 2026.</p>
+</main>
+</body>
+</html>
