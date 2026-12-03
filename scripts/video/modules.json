@@ -1,0 +1,149 @@
+{
+ "app": "Anayah Gestim",
+ "fichier": "anayah",
+ "couleurs": {"fond": [17, 48, 45], "accent": [201, 150, 47]},
+ "modules": [
+  {"id": "01-prise-en-main", "titre": "Prise en main", "intro": "Se connecter, se repérer et lire le tableau de bord",
+   "scenes": [
+    {"img": "connexion", "lignes": [
+     "Saisissez votre adresse e-mail et votre mot de passe, puis cliquez sur « Se connecter ».",
+     "À la première connexion, donnez un nom à votre agence et choisissez sa devise : vous en devenez l'administrateur."]},
+    {"img": "mot-de-passe", "lignes": [
+     "Mot de passe oublié ? Saisissez votre e-mail : un lien de réinitialisation vous est envoyé."]},
+    {"img": "menu", "lignes": [
+     "À gauche, le menu regroupe les modules : pilotage, patrimoine, commercial, vie des cités et contacts.",
+     "En bas du menu : l'agence ouverte et votre adresse e-mail."]},
+    {"img": "tableau-de-bord", "lignes": [
+     "Le tableau de bord donne les chiffres du mois : encaissements, reste à encaisser sur les ventes, loyers et occupation.",
+     "Le graphique montre les encaissements des douze derniers mois, par nature."]},
+    {"img": "relancer", "lignes": [
+     "« À relancer » liste les plus gros retards, ventes et loyers confondus.",
+     "Cliquez sur un montant pour ouvrir directement la vente ou le bail concerné."]},
+    {"img": "aide", "lignes": [
+     "Le bouton point d'interrogation, en haut à droite, ouvre le guide rapide et le manuel complet.",
+     "Partout, cliquer sur une ligne ouvre sa fiche à droite ; la touche Échap la referme."]}]},
+
+  {"id": "02-cites-et-lots", "titre": "Cités et lots", "intro": "Décrire vos programmes immobiliers et chacun de leurs biens",
+   "scenes": [
+    {"img": "cites", "lignes": [
+     "Le module « Cités et programmes » présente chaque cité : sa phase, son nombre de lots, sa surface et le montant déjà vendu."]},
+    {"img": "nouvelle-cite", "lignes": [
+     "« Nouvelle cité » : renseignez le nom, la ville, le quartier, la superficie et le promoteur.",
+     "Choisissez la phase du programme, de l'étude au lotissement jusqu'à la livraison.",
+     "La cotisation syndic par lot servira au calcul des appels de charges."]},
+    {"img": "fiche-cite", "lignes": [
+     "La fiche de la cité affiche son plan de lotissement : les lots par îlot, colorés selon leur statut.",
+     "On y retrouve aussi les espaces communs de la cité et vos notes."]},
+    {"img": "lots", "lignes": [
+     "Le module « Lots et terrains » liste chaque bien, avec des filtres par cité, statut et type.",
+     "Sur un lot disponible, les boutons « Vendre » et « Louer » ouvrent la vente ou le bail, prix pré-rempli."]},
+    {"img": "nouveau-lot", "lignes": [
+     "Pour un nouveau lot : référence, cité, îlot, type de bien, surface et numéro de titre foncier.",
+     "Indiquez le prix de vente et le loyer indicatif : le prix au mètre carré est calculé.",
+     "Le statut se met à jour tout seul : vendu après une vente, loué après un bail actif."]}]},
+
+  {"id": "03-ventes", "titre": "Ventes de terrains", "intro": "Ventes au comptant ou échelonnées, échéanciers et paiements",
+   "scenes": [
+    {"img": "ventes", "lignes": [
+     "Le haut de l'écran résume le chiffre d'affaires signé, l'encaissé et le reste à encaisser.",
+     "Les onglets filtrent les ventes en cours, en retard ou soldées."]},
+    {"img": "nouvelle-vente", "lignes": [
+     "« Nouvelle vente » : choisissez le lot, l'acquéreur, la date de signature et le prix convenu.",
+     "En paiement échelonné, indiquez l'acompte, le nombre de mensualités et la date de la première.",
+     "L'acompte est enregistré comme premier paiement et le lot passe au statut « Vendu »."]},
+    {"img": "fiche-vente", "lignes": [
+     "La fiche de la vente montre le prix, l'encaissé, le reste dû et le montant en retard.",
+     "« Relevé de compte » télécharge le relevé de l'acquéreur, prêt à imprimer."]},
+    {"img": "echeancier", "lignes": [
+     "L'échéancier répartit le reste du prix en mensualités égales.",
+     "Chaque échéance est payée, partielle, en retard ou à venir : les paiements couvrent d'abord les plus anciennes."]},
+    {"img": "paiement-vente", "lignes": [
+     "« Enregistrer un paiement » : la date, le montant, le mode et la référence du reçu.",
+     "L'échéancier se met à jour aussitôt ; un paiement saisi par erreur se retire d'un clic."]}]},
+
+  {"id": "04-locations", "titre": "Locations", "intro": "Baux, loyers mois par mois, impayés et quittances",
+   "scenes": [
+    {"img": "baux", "lignes": [
+     "Le module « Locations » affiche les baux actifs, les impayés cumulés et les cautions détenues.",
+     "Les onglets filtrent les baux actifs, impayés, résiliés ou terminés."]},
+    {"img": "nouveau-bail", "lignes": [
+     "« Nouveau bail » : le bien, le locataire, la date d'entrée et le loyer mensuel.",
+     "Complétez les charges, la caution et la durée ; laissez la durée vide si elle est indéterminée."]},
+    {"img": "fiche-bail", "lignes": [
+     "Dans la fiche du bail, chaque mois apparaît payé, partiel ou impayé.",
+     "Sur la ligne d'un paiement, « Quittance » télécharge la quittance et « Facturer » émet la facture."]},
+    {"img": "encaisser-loyer", "lignes": [
+     "« Encaisser un loyer » pré-remplit le premier mois non soldé et le montant restant.",
+     "Vérifiez le mois, la date et le mode de paiement, puis enregistrez."]}]},
+
+  {"id": "05-factures-sfec", "titre": "Factures et certification SFEC", "intro": "Factures numérotées et certifiées auprès de la DGID",
+   "scenes": [
+    {"img": "factures", "lignes": [
+     "Le module liste les factures et les avoirs, avec leur état de certification SFEC.",
+     "Une facture émise ne se modifie plus : en cas d'erreur, émettez un avoir puis une nouvelle facture."]},
+    {"img": "facturer", "lignes": [
+     "Partez d'un encaissement, loyer, versement ou cotisation, et cliquez sur « Facturer ».",
+     "Vérifiez le client, son NIU, la désignation, le montant et le taux de TVA.",
+     "Laissez cochée la certification immédiate, puis « Émettre la facture »."]},
+    {"img": "reglages-sfec", "lignes": [
+     "L'administrateur règle l'environnement : simulation, test DGID ou production.",
+     "La clé d'accès fournie par la DGID est conservée chiffrée et n'est jamais réaffichée.",
+     "En simulation, les factures portent la mention « document d'essai » : ne les remettez pas à vos clients."]}]},
+
+  {"id": "06-espaces-communs", "titre": "Espaces communs", "intro": "Salles, piscines et terrains : des réservations sans conflit",
+   "scenes": [
+    {"img": "espaces", "lignes": [
+     "Chaque espace commun affiche sa capacité, son tarif et son état, avec les réservations à venir."]},
+    {"img": "fiche-espace", "lignes": [
+     "La fiche d'un espace regroupe ses réservations, ses recettes et son règlement."]},
+    {"img": "reservation", "lignes": [
+     "« Nouvelle réservation » : la date, les heures, le bénéficiaire, l'objet et le montant.",
+     "L'application refuse deux réservations qui se chevauchent ; une réservation annulée libère le créneau."]}]},
+
+  {"id": "07-syndic", "titre": "Syndic et charges", "intro": "Cotisations des lots, dépenses communes et solde de chaque cité",
+   "scenes": [
+    {"img": "situation-syndic", "lignes": [
+     "La situation des syndics donne, pour chaque cité, l'appel mensuel et le taux de recouvrement.",
+     "Elle compare les cotisations encaissées aux dépenses de l'année : un solde négatif s'affiche en rouge."]},
+    {"img": "cotisation", "lignes": [
+     "« Encaisser une cotisation » : la cité, le lot, le mois, le montant et le mode de paiement.",
+     "Une cotisation encaissée peut ensuite être facturée."]},
+    {"img": "depense", "lignes": [
+     "« Nouvelle dépense commune » : libellé, cité, catégorie, montant, fournisseur et règlement."]},
+    {"img": "syndic", "lignes": [
+     "Les onglets « Dépenses communes » et « Cotisations encaissées » détaillent chaque opération."]}]},
+
+  {"id": "08-maintenance", "titre": "Maintenance", "intro": "Suivre chaque intervention, de la déclaration à la fin des travaux",
+   "scenes": [
+    {"img": "maintenance", "lignes": [
+     "Les interventions sont rangées en colonnes : signalée, planifiée, en cours, terminée.",
+     "Les flèches de chaque carte la font avancer ou reculer d'une étape."]},
+    {"img": "nouvelle-intervention", "lignes": [
+     "« Nouvelle intervention » : l'objet, la cité, le lieu précis et le corps de métier.",
+     "Ajoutez la priorité, le prestataire, la date prévue et le coût.",
+     "Les interventions ouvertes et prioritaires remontent au tableau de bord."]}]},
+
+  {"id": "09-clients-et-tiers", "titre": "Clients et tiers", "intro": "Acquéreurs, locataires, propriétaires et prestataires",
+   "scenes": [
+    {"img": "tiers", "lignes": [
+     "Le répertoire regroupe tous vos contacts, avec le montant dû par chacun.",
+     "Les onglets filtrent par catégorie : acquéreurs, locataires, propriétaires, prestataires, prospects."]},
+    {"img": "fiche-tiers", "lignes": [
+     "La fiche d'un contact rassemble ses achats, ses locations et ses sommes dues.",
+     "Les boutons « Copier le numéro » et « Copier l'e-mail » facilitent les relances."]},
+    {"img": "nouveau-tiers", "lignes": [
+     "« Nouveau tiers » : le nom, la catégorie, le téléphone, l'e-mail et la pièce d'identité.",
+     "Pour une entreprise, renseignez une fois pour toutes son NIU et son RCCM : ils reprendront sur les factures."]}]},
+
+  {"id": "10-parametres-et-equipe", "titre": "Paramètres et équipe", "intro": "Coordonnées de l'agence, sauvegardes et accès des collègues",
+   "scenes": [
+    {"img": "parametres", "lignes": [
+     "Paramètres : le nom, la devise, le téléphone et l'adresse de l'agence, repris sur les quittances et factures.",
+     "« Sauvegarde complète » télécharge toutes les données : faites-le régulièrement.",
+     "« Charger l'agence exemple » permet de découvrir l'application, puis de retirer les exemples en un clic."]},
+    {"img": "equipe", "lignes": [
+     "Équipe : saisissez l'e-mail d'un collègue et choisissez son rôle, puis « Ajouter ».",
+     "Administrateur, gestionnaire ou consultation : la consultation ne permet que la lecture.",
+     "Le collègue crée son compte avec cette adresse et entre directement dans l'agence."]}]}
+ ]
+}
