@@ -370,11 +370,19 @@ th{background:var(--soft);color:var(--side)}
 </ol>
 <table>
 <tr><th>Rôle</th><th>Droits</th></tr>
-<tr><td>Administrateur</td><td>Tout, plus l’équipe, les réglages SFEC et l’abonnement.</td></tr>
+<tr><td>Administrateur</td><td>Tout, plus l’équipe, la piste d’audit, les réglages SFEC et l’abonnement.</td></tr>
 <tr><td>Gestionnaire</td><td>Saisie et modification de toutes les données.</td></tr>
 <tr><td>Consultation</td><td>Lecture seule : rien ne peut être saisi ni modifié.</td></tr>
 </table>
 <p><b>Retirer</b> enlève l’accès d’un membre ; ses saisies sont conservées. Un membre peut aussi quitter l’agence lui-même.</p>
+<h3>La piste d’audit (administrateur)</h3>
+<p>Dans <b>Compte → Piste d’audit</b>, l’administrateur retrouve chaque <b>création, modification et suppression</b> : date et heure, personne, module, fiche concernée et valeurs <b>avant / après</b>. Les gestionnaires et les comptes en consultation n’y ont pas accès.</p>
+<ul>
+  <li>Filtrez par <b>période</b>, <b>utilisateur</b>, <b>type d’action</b> et <b>module</b>, ou recherchez un nom, une référence ou un montant.</li>
+  <li><span class="btn o">Détail</span> affiche les champs modifiés, avec l’ancienne et la nouvelle valeur.</li>
+  <li><span class="btn o">Exporter CSV</span> télécharge toutes les actions correspondant aux filtres (fonction Exports de votre formule).</li>
+  <li>Ce journal ne peut être ni modifié ni effacé depuis l’application, même par un administrateur. La clé d’accès SFEC n’y figure jamais.</li>
+</ul>
 
 <h2 id="abonnement"><span class="chap">Chapitre 17</span>Abonnement (version en ligne)</h2>
 <div class="note"><p>Ce chapitre ne concerne pas la <b>version installée</b> sur le serveur de votre entreprise, qui n’a ni abonnement ni limite.</p></div>

@@ -16,6 +16,12 @@ Application de gestion immobilière complète, des ventes de terrains à la vie 
 | | Maintenance | Interventions par étape, priorité, prestataire, coût |
 | Contacts | Clients & tiers | Acquéreurs, locataires, propriétaires, prestataires, avec le montant dû par chacun |
 
+## Piste d'audit
+
+Chaque création, modification ou suppression est inscrite par la base elle-même (date, personne, fiche, valeurs avant / après) dans `journal_audit`. Le journal n'est ni modifiable ni effaçable depuis l'application ou l'API. Il se consulte dans **Compte → Piste d'audit** : l'administrateur d'une agence voit son agence ; le super administrateur voit les tables du service (abonnements, équipes, formules, paramètres), jamais les données de gestion des agences.
+
+Installation : `supabase/migrations/20261227220000_piste_audit.sql`. Essai sur une base en mémoire : `PGLITE=<dossier contenant node_modules/@electric-sql/pglite> node scripts/essais/piste-audit.mjs`.
+
 ## Modèle d'abonnement
 
 Les agences clientes s'inscrivent, créent leur agence et paient un abonnement.

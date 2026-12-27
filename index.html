@@ -576,6 +576,7 @@ const ICON = {
   params: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   abonnement: '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+  audit: '<path d="M12 8v4l3 2"/><path d="M3.5 9a9 9 0 1 1-.4 5M3 4v5h5"/>',
   factures: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>',
   console: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
 };
@@ -586,13 +587,13 @@ const VIEWS = [
   ['Vie des cités', [['espaces', 'Espaces communs'], ['syndic', 'Syndic & charges'], ['interventions', 'Maintenance']]],
   ['Contacts', [['tiers', 'Clients & tiers'], ['params', 'Paramètres']]],
 ];
-const VIEWS_COMPTE = ['Compte', [['abonnement', 'Abonnement'], ['equipe', 'Équipe'], ['console', 'Console']]];
+const VIEWS_COMPTE = ['Compte', [['abonnement', 'Abonnement'], ['equipe', 'Équipe'], ['audit', 'Piste d’audit'], ['console', 'Console']]];
 const VIEW_INFO = {}; [...VIEWS, VIEWS_COMPTE].forEach(([g, items]) => items.forEach(([k, t]) => VIEW_INFO[k] = {g, t}));
 if (!VIEW_INFO[UI.view] || (SANS_ABONNEMENT && UI.view === 'abonnement')) UI.view = 'dashboard';
-const ACCOUNT_VIEWS = ['abonnement', 'equipe', 'console'];
+const ACCOUNT_VIEWS = ['abonnement', 'equipe', 'audit', 'console'];
 function navGroups() {
   if (MODE !== 'supabase') return VIEWS;
-  return [...VIEWS, [VIEWS_COMPTE[0], VIEWS_COMPTE[1].filter(([k]) => (k !== 'console' || SUPER) && (k !== 'abonnement' || !SANS_ABONNEMENT))]];
+  return [...VIEWS, [VIEWS_COMPTE[0], VIEWS_COMPTE[1].filter(([k]) => (k !== 'console' || SUPER) && (k !== 'audit' || peutAudit()) && (k !== 'abonnement' || !SANS_ABONNEMENT))]];
 }
 
 /* ---------- rendu ---------- */
@@ -600,7 +601,7 @@ let pending = false;
 function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; render(); }); } }
 function go(v) {
   UI.view = v; UI.drawer = null; try { localStorage.setItem('anayah-view', v); } catch (e) {} try { history.replaceState(null, '', '#' + v); } catch (e) {}
-  if (MODE === 'supabase') { if (v === 'abonnement') refreshAbo(); if (v === 'equipe') refreshEquipe(); if (v === 'console' && SUPER) refreshConsole(); if (v === 'factures') refreshFactures(); }
+  if (MODE === 'supabase') { if (v === 'abonnement') refreshAbo(); if (v === 'equipe') refreshEquipe(); if (v === 'console' && SUPER) refreshConsole(); if (v === 'factures') refreshFactures(); if (v === 'audit') refreshAudit(true); }
   render(); window.scrollTo(0, 0);
 }
 function bannerHtml() {
@@ -631,7 +632,7 @@ function footHtml() {
 
 function render() {
   if (UI.gate) return;
-  if ((ACCOUNT_VIEWS.includes(UI.view) && MODE !== 'supabase') || (UI.view === 'console' && !SUPER)) UI.view = 'dashboard';
+  if ((ACCOUNT_VIEWS.includes(UI.view) && MODE !== 'supabase') || (UI.view === 'console' && !SUPER) || (UI.view === 'audit' && ETAT && !peutAudit())) UI.view = 'dashboard';
   $('#nav').innerHTML = navGroups().map(([g, items]) => `<div class="grp"><div class="gl">${g}</div>${items.map(([k, t]) => `<button data-a="go" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div>`).join('');
   $('#foot').innerHTML = footHtml();
   const info = VIEW_INFO[UI.view];
@@ -977,7 +978,7 @@ function vConsole() {
       </tbody></table></div>
     </section></div>`};
 }
-const VIEWS_R = {dashboard: vDashboard, cites: vCites, lots: vLots, ventes: vVentes, baux: vBaux, espaces: vEspaces, syndic: vSyndic, interventions: vInterventions, tiers: vTiers, factures: vFactures, params: vParams, abonnement: vAbonnement, equipe: vEquipe, console: vConsole};
+const VIEWS_R = {dashboard: vDashboard, cites: vCites, lots: vLots, ventes: vVentes, baux: vBaux, espaces: vEspaces, syndic: vSyndic, interventions: vInterventions, tiers: vTiers, factures: vFactures, params: vParams, abonnement: vAbonnement, equipe: vEquipe, audit: vAudit, console: vConsole};
 
 /* --- Factures & certification électronique SFEC (DGID Congo) --- */
 let FACT = {liste: [], cfg: null, charge: false};
@@ -1121,6 +1122,160 @@ function vFactures() {
       <td class="n" style="white-space:nowrap"><button class="btn sm" data-a="printFact" data-id="${f.id}">Imprimer</button>${READONLY ? '' : `${f.sfec_statut !== 'certifiee' ? ` <button class="btn sm primary" data-a="certFact" data-id="${f.id}">Certifier</button>` : ''}${f.sfec_statut === 'rejetee' || f.sfec_statut === 'en_attente' ? ` <button class="btn sm ghost" data-a="errFact" data-id="${f.id}">Détails</button>` : ''}${f.type === 'facture' && f.statut === 'emise' ? ` <button class="btn sm ghost danger" data-a="avoirFact" data-id="${f.id}">Avoir</button>` : ''}`}</td></tr>`).join('')}
     </tbody></table></div>` : emptyState('Aucune facture', 'Émettez une facture depuis un loyer encaissé (fiche du bail), un versement sur une vente ou une cotisation du syndic, avec le bouton « Facturer ».')}</div>`};
 }
+
+/* --- Piste d'audit (journal tenu par la base : supabase/migrations/*_piste_audit.sql) --- */
+const AUDIT_PAGE = 50, AUDIT_EXPORT_MAX = 50000;
+const AUDIT_SERVICE = ['agences', 'membres', 'invitations', 'paiements_abonnement', 'plans', 'parametres', 'super_admins'];
+const AUDIT_MODULES = {cites: 'Cités & programmes', lots: 'Lots & terrains', tiers: 'Clients & tiers', ventes: 'Ventes de terrains', baux: 'Locations', espaces: 'Espaces communs', charges: 'Dépenses communes', cotisations: 'Cotisations syndic', interventions: 'Maintenance', factures: 'Factures & avoirs', sfec_config: 'Réglages SFEC', agences: 'Agence', membres: 'Équipe', invitations: 'Invitations', paiements_abonnement: 'Paiements d’abonnement', plans: 'Formules', parametres: 'Paramètres du service', super_admins: 'Super administrateurs'};
+const AUDIT_ACTIONS = {creation: ['Création', 'ok'], modification: ['Modification', 'info'], suppression: ['Suppression', 'bad']};
+const AUDIT_ROLES = {...ROLES, super_admin: 'Super administrateur'};
+const AUDIT_CHAMPS = {
+  id: 'Identifiant', nom: 'Nom', devise: 'Devise', tel: 'Téléphone', adresse: 'Adresse', email: 'E-mail', role: 'Rôle', user_id: 'Utilisateur', statut: 'Statut', exemple: 'Donnée d’exemple',
+  plan_code: 'Formule', fin_essai: 'Fin de l’essai', paye_jusqu_au: 'Payé jusqu’au', cree_par: 'Créé par', cree_le: 'Créé le', ajoute_le: 'Ajouté le', invite_le: 'Invité le',
+  cycle: 'Durée', montant: 'Montant', mode: 'Mode de paiement', reference: 'Référence', declare_par: 'Déclaré par', declare_le: 'Déclaré le', motif_rejet: 'Motif du rejet', periode_debut: 'Début de période', periode_fin: 'Fin de période', traite_par: 'Traité par', traite_le: 'Traité le',
+  code: 'Code', prix_mensuel: 'Prix mensuel', mois_offerts_annuel: 'Mois offerts par an', max_cites: 'Cités maximum', max_lots: 'Lots maximum', max_utilisateurs: 'Utilisateurs maximum', fonctions: 'Fonctions', ordre: 'Ordre d’affichage', actif: 'Actif', jours_essai: 'Jours d’essai', jours_grace: 'Jours de grâce', instructions_paiement: 'Instructions de paiement',
+  environnement: 'Environnement', cle_secret_id: 'Clé d’accès enregistrée', cle_fin: 'Fin de la clé d’accès', maj_le: 'Enregistré le', maj_par: 'Enregistré par',
+  numero: 'Numéro', type: 'Type', avoir_de: 'Avoir sur la facture', origine: 'Origine', origine_ref: 'Référence d’origine', date_facture: 'Date', objet: 'Objet', mode_reglement: 'Mode de règlement', client_nom: 'Client', client_type: 'Type de client', client_niu: 'NIU du client', client_rccm: 'RCCM du client', client_adresse: 'Adresse du client', client_tel: 'Téléphone du client', client_email: 'E-mail du client', client_assujetti: 'Client assujetti à la TVA',
+  lignes: 'Lignes', total_ht: 'Total HT', total_tva: 'Total TVA', total_ttc: 'Total TTC', designation: 'Désignation', prix_unitaire: 'Prix unitaire', quantite: 'Quantité', taux_tva: 'Taux de TVA (%)', tva: 'TVA',
+  sfec_statut: 'État SFEC', sfec_environnement: 'Environnement SFEC', sfec_signature: 'Signature SFEC', sfec_signature_courte: 'Code de certification', sfec_qr_code: 'QR code SFEC', sfec_date_certification: 'Certifiée le', sfec_erreur: 'Erreur SFEC', sfec_tentatives: 'Tentatives SFEC', sfec_derniere_tentative: 'Dernière tentative SFEC',
+  paiements: 'Paiements', reservations: 'Réservations'};
+const AUDIT_VALEURS = {
+  role: AUDIT_ROLES, cycle: {mensuel: '1 mois', annuel: '12 mois'}, environnement: ENV_SFEC, sfec_environnement: ENV_SFEC, origine: ORIG, client_type: TYPES_DEST_L,
+  sfec_statut: Object.fromEntries(Object.entries(SFEC_ST).map(([k, v]) => [k, v[0]])),
+  statut: {en_attente: 'En attente', valide: 'Validé', rejete: 'Rejeté', emise: 'Émise', annulee: 'Annulée par avoir'}, type: {facture: 'Facture', avoir: 'Avoir'}};
+const auditVide = () => ({portee: null, f: {}, page: 0, lignes: null, total: 0, qui: [], erreur: '', req: 0});
+let AUDIT = auditVide();
+const peutAudit = () => MODE === 'supabase' && !!ETAT && (isAdmin() || SUPER);
+const auditPortee = () => !isAdmin() ? 'service' : SUPER && AUDIT.portee === 'service' ? 'service' : 'agence';
+const auditModules = () => Object.keys(AUDIT_MODULES).filter(k => (auditPortee() === 'service' ? AUDIT_SERVICE.includes(k) : !['plans', 'parametres', 'super_admins'].includes(k)) && !(SANS_ABONNEMENT && ['plans', 'paiements_abonnement'].includes(k)));
+const auditHeure = d => new Date(d).toLocaleString('fr-FR', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+const auditQui = r => r.utilisateur_email || (r.utilisateur_id ? 'Compte supprimé' : 'Serveur (hors application)');
+const auditNorme = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, '\'');
+const nfAudit = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 3});
+function auditSchema(module, cle, parent) {
+  const L = parent === 'paiements' ? (module === 'baux' ? RENT_FIELDS : PAY_FIELDS) : parent === 'reservations' ? RESA_FIELDS : SCHEMA[module]?.fields;
+  return (L || []).find(x => x.k === cle);
+}
+const auditChamp = (module, cle, parent) => auditSchema(module, cle, parent)?.l || AUDIT_CHAMPS[cle] || cle;
+/** Valeur du journal en texte lisible (jamais du HTML : à passer dans esc()). */
+function auditValeur(r, cle, v, parent) {
+  if (v === null || v === undefined || v === '') return '—';
+  const f = auditSchema(r.module, cle, parent);
+  if (Array.isArray(v)) return v.length ? v.map(x => x && typeof x === 'object' ? '• ' + auditObjet(r, x, cle) : auditValeur(r, cle, x, parent)).join(v.some(x => x && typeof x === 'object') ? '\n' : ', ') : '—';
+  if (typeof v === 'object') return auditObjet(r, v, cle);
+  if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
+  if (f && f.t === 'ref') return (r.noms && r.noms[v]) || byId(f.ref, v)?.nom || byId(f.ref, v)?.ref || String(v);
+  if (/_par$|^user_id$/.test(cle)) return AUDIT.qui.find(u => u.utilisateur_id === v)?.utilisateur_email || EQUIPE.membres.find(m => m.user_id === v)?.email || String(v);
+  if (cle === 'fonctions') return FONCTIONS[v] || String(v);
+  if (!f && Object.hasOwn(AUDIT_VALEURS, cle) && Object.hasOwn(AUDIT_VALEURS[cle], v)) return AUDIT_VALEURS[cle][v];
+  if (typeof v === 'number') return nfAudit.format(v);
+  if (f && f.t === 'number' && v !== '' && !isNaN(v)) return nfAudit.format(Number(v));
+  if (/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(v)) return fmtDate(v);
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) return fmtMonth(v);
+  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) && !isNaN(new Date(v))) return auditHeure(v);
+  return String(v);
+}
+const auditObjet = (r, o, parent) => {
+  const ordre = parent === 'reservations' ? RESA_FIELDS : r.module === 'baux' ? RENT_FIELDS : PAY_FIELDS, rang = k => { const i = ordre.findIndex(f => f.k === k); return i < 0 ? 99 : i; };
+  return Object.entries(o).filter(([k, v]) => k !== 'id' && v !== null && v !== '').sort((a, b) => rang(a[0]) - rang(b[0])).map(([k, v]) => `${auditChamp(r.module, k, parent)} : ${auditValeur(r, k, v, parent)}`).join(' · ');
+};
+const auditChamps = r => { const ordre = (SCHEMA[r.module]?.fields || []).map(f => f.k), rang = k => { const i = ordre.indexOf(k); return i < 0 ? 999 : i; }; return [...(r.champs || [])].sort((a, b) => rang(a) - rang(b)); };
+const auditFiche = r => r.libelle || r.enregistrement_id || '—';
+const auditAgence = r => r.agence_id ? (CONSOLE?.agences.find(a => a.id === r.agence_id)?.nom || MES_AGENCES.find(a => a.id === r.agence_id)?.nom || 'Agence supprimée') : '';
+
+function auditRequete(sel, opts) {
+  const f = AUDIT.f; let q = SB.from('journal_audit').select(sel, opts);
+  q = auditPortee() === 'service' ? q.in('nom_table', AUDIT_SERVICE) : q.eq('agence_id', AGENCE.id);
+  if (f.du) q = q.gte('horodatage', new Date(f.du + 'T00:00').toISOString());
+  if (f.au) q = q.lt('horodatage', new Date(addDays(f.au, 1) + 'T00:00').toISOString());
+  if (f.qui) q = f.qui === 'serveur' ? q.is('utilisateur_id', null) : q.eq('utilisateur_id', f.qui);
+  if (f.action) q = q.eq('action', f.action);
+  if (f.module) q = q.eq('module', f.module);
+  auditNorme(f.q || '').split(/\s+/).filter(Boolean).slice(0, 6).forEach(m => { q = q.ilike('recherche', '%' + m.replace(/[\\%_]/g, '\\$&') + '%'); });
+  return q;
+}
+const AUDIT_COLONNES = 'id,horodatage,agence_id,utilisateur_id,utilisateur_email,utilisateur_role,action,nom_table,module,enregistrement_id,libelle,champs,avant,apres,noms';
+async function refreshAudit(personnes) {
+  if (!peutAudit() || !AGENCE) return;
+  const A = AUDIT, req = ++A.req, de = A.page * AUDIT_PAGE;
+  const [l, u] = await Promise.all([auditRequete(AUDIT_COLONNES, {count: 'exact'}).order('id', {ascending: false}).range(de, de + AUDIT_PAGE - 1),
+    personnes ? SB.rpc('journal_utilisateurs', {a: auditPortee() === 'service' ? null : AGENCE.id}) : null]);
+  if (A !== AUDIT || req !== A.req) return; // réponse d'un filtre ou d'une agence déjà quittés
+  if (l.error && l.error.code === 'PGRST103' && A.page) { A.page = 0; refreshAudit(personnes); return; } // page au-delà de la fin
+  A.erreur = !l.error ? '' : ['42P01', 'PGRST205'].includes(l.error.code) ? 'La piste d’audit n’est pas encore installée sur ce serveur.' : sbError(l.error);
+  A.lignes = l.data || []; A.total = l.count || 0;
+  if (u && !u.error) { A.qui = u.data || []; schedule(); return; }
+  majAudit();
+}
+/** Met à jour la liste seule : les filtres gardent la saisie et le curseur. */
+function majAudit() { const c = $('#auditCorps'); if (c && UI.view === 'audit') c.innerHTML = auditCorps(); }
+function auditCorps() {
+  const A = AUDIT, L = A.lignes;
+  if (A.erreur) return emptyState('Journal indisponible', esc(A.erreur));
+  if (!L) return emptyState('Chargement du journal…', '');
+  if (!L.length) return emptyState('Aucune action trouvée', Object.values(A.f).some(Boolean) ? 'Modifiez ou effacez les filtres.' : 'Les créations, modifications et suppressions apparaîtront ici dès la prochaine saisie.');
+  const de = A.page * AUDIT_PAGE, service = auditPortee() === 'service';
+  return `<div class="tbl"><table><thead><tr><th>Date et heure</th><th>Utilisateur</th><th>Action</th><th>Module</th><th>Fiche</th><th>Champs</th><th></th></tr></thead><tbody>
+    ${L.map(r => { const ch = auditChamps(r).map(k => auditChamp(r.module, k)), ac = AUDIT_ACTIONS[r.action]; return `<tr class="click" data-a="auditVoir" data-id="${r.id}"><td style="white-space:nowrap">${esc(auditHeure(r.horodatage))}</td><td style="overflow-wrap:break-word;min-width:170px">${esc(auditQui(r))}${r.utilisateur_role ? `<span class="sub">${esc(AUDIT_ROLES[r.utilisateur_role] || r.utilisateur_role)}</span>` : ''}</td><td><span class="chip s-${ac[1]}">${ac[0]}</span></td><td>${esc(AUDIT_MODULES[r.module] || r.module)}</td><td style="overflow-wrap:anywhere"><b>${esc(auditFiche(r))}</b>${service && r.agence_id ? `<span class="sub">${esc(auditAgence(r))}</span>` : ''}</td><td>${r.action === 'modification' ? esc(ch.slice(0, 3).join(', ')) + (ch.length > 3 ? ` <span class="sub">et ${ch.length - 3} autre(s)</span>` : '') : `<span class="sub">${ch.length} champ(s)</span>`}</td><td class="n"><button class="btn sm" data-a="auditVoir" data-id="${r.id}">Détail</button></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="formbar" style="margin-top:12px"><span style="color:var(--muted);font-size:13px">${nf.format(de + 1)} à ${nf.format(de + L.length)} sur ${nf.format(A.total)} action(s)</span><span class="sp"></span><button class="btn sm" data-a="auditPage" data-d="-1" ${A.page ? '' : 'disabled'}>Précédent</button><button class="btn sm" data-a="auditPage" data-d="1" ${de + L.length < A.total ? '' : 'disabled'}>Suivant</button></div>`;
+}
+function vAudit() {
+  if (!ETAT) return {html: emptyState('Chargement du journal…', '')};
+  const f = AUDIT.f, p = auditPortee(), exp = p === 'service' || hasF('exports');
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === (cur || '') ? 'selected' : ''}>${esc(l)}</option>`;
+  return {actions: `<button class="btn" data-a="auditActualiser">Actualiser</button><button class="btn" data-a="${exp ? 'auditCsv' : 'upsell'}" data-f="exports">Exporter CSV</button>`, html: `<div class="grid" style="gap:14px;grid-template-columns:minmax(0,1fr)">
+    ${SUPER && isAdmin() ? `<div class="tabs">${[['agence', 'Mon agence'], ['service', 'Service (toutes les agences)']].map(([k, l]) => `<button data-a="auditPortee" data-v="${k}" aria-pressed="${p === k}">${l}</button>`).join('')}</div>` : ''}
+    <div class="filters">
+      <input type="search" id="au_q" data-au="q" value="${esc(f.q || '')}" placeholder="Rechercher une fiche, une valeur, une personne…" aria-label="Rechercher dans le journal">
+      <label style="font-size:13px;color:var(--muted)">Du <input type="date" id="au_du" data-au="du" value="${esc(f.du || '')}"></label>
+      <label style="font-size:13px;color:var(--muted)">au <input type="date" id="au_au" data-au="au" value="${esc(f.au || '')}"></label>
+      <select id="au_qui" data-au="qui" aria-label="Utilisateur">${opt('', 'Tous les utilisateurs', f.qui)}${AUDIT.qui.map(u => opt(u.utilisateur_id || 'serveur', auditQui(u), f.qui)).join('')}</select>
+      <select id="au_action" data-au="action" aria-label="Type d’action">${opt('', 'Toutes les actions', f.action)}${Object.entries(AUDIT_ACTIONS).map(([k, l]) => opt(k, l[0], f.action)).join('')}</select>
+      <select id="au_module" data-au="module" aria-label="Module">${opt('', 'Tous les modules', f.module)}${auditModules().map(k => opt(k, AUDIT_MODULES[k], f.module)).join('')}</select>
+      <button class="btn sm ghost" data-a="auditEffacer">Effacer les filtres</button>
+    </div>
+    <div id="auditCorps">${auditCorps()}</div>
+    <p style="margin:0;color:var(--muted);font-size:12.5px">Journal tenu par la base de données : aucun utilisateur de l’application, administrateur compris, ne peut le modifier ni l’effacer. Les actions antérieures à sa mise en service n’y figurent pas.</p></div>`};
+}
+function openAudit(id) {
+  const r = (AUDIT.lignes || []).find(x => String(x.id) === String(id)); if (!r) return;
+  const ac = AUDIT_ACTIONS[r.action], modif = r.action === 'modification';
+  const cell = (o, k) => `<td style="white-space:pre-wrap;overflow-wrap:break-word;vertical-align:top">${esc(auditValeur(r, k, o && o[k]))}</td>`;
+  const champs = auditChamps(r).filter(k => modif || ![null, undefined, ''].includes((r.avant || r.apres || {})[k]));
+  modal(`<h2>${ac[0]} — ${esc(auditFiche(r))}</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px">${esc(AUDIT_MODULES[r.module] || r.module)} · ${esc(auditHeure(r.horodatage))} · ${esc(auditQui(r))}${r.utilisateur_role ? ` (${esc(AUDIT_ROLES[r.utilisateur_role] || r.utilisateur_role)})` : ''}${auditPortee() === 'service' && r.agence_id ? ' · ' + esc(auditAgence(r)) : ''}<br>Identifiant : <span class="mono">${esc(r.enregistrement_id || '—')}</span> · ligne n° ${esc(r.id)} du journal</p>
+    <div class="tbl"><table style="table-layout:fixed;min-width:${modif ? 520 : 320}px"><thead><tr><th style="width:${modif ? 24 : 36}%">Champ</th>${modif ? '<th>Avant</th><th>Après</th>' : `<th>${r.action === 'creation' ? 'Valeur saisie' : 'Valeur supprimée'}</th>`}</tr></thead><tbody>
+    ${champs.map(k => `<tr><td style="vertical-align:top"><b>${esc(auditChamp(r.module, k))}</b></td>${modif ? cell(r.avant, k) + cell(r.apres, k) : cell(r.avant || r.apres, k)}</tr>`).join('') || '<tr><td colspan="3"><div class="empty">Aucune valeur renseignée.</div></td></tr>'}
+    </tbody></table></div>
+    <div class="formbar"><span class="sp"></span><button class="btn primary" data-a="closeModal">Fermer</button></div>`);
+  $('#modalRoot .mbox')?.classList.add('wide');
+}
+async function exportAudit(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const sur = s => /^[=+\-@\t\r]/.test(s) && isNaN(s) ? '\'' + s : s; // Excel ne doit pas y lire une formule
+    const out = [['N°', 'Date et heure', 'Utilisateur', 'Rôle', 'Action', 'Module', 'Agence', 'Fiche', 'Identifiant', 'Champ', 'Avant', 'Après']];
+    let dernier = null, n = 0;
+    for (;;) {
+      let q = auditRequete(AUDIT_COLONNES).order('id', {ascending: false}).limit(1000); if (dernier) q = q.lt('id', dernier);
+      const {data, error} = await q; if (error) { toast(sbError(error)); return; }
+      data.forEach(r => { const tete = [r.id, new Date(r.horodatage).toLocaleString('fr-FR'), auditQui(r), AUDIT_ROLES[r.utilisateur_role] || '', AUDIT_ACTIONS[r.action][0], AUDIT_MODULES[r.module] || r.module, auditAgence(r), auditFiche(r), r.enregistrement_id];
+        auditChamps(r).forEach(k => out.push([...tete, auditChamp(r.module, k), r.avant ? auditValeur(r, k, r.avant[k]) : '', r.apres ? auditValeur(r, k, r.apres[k]) : ''].map(x => sur(String(x ?? ''))))); if (!(r.champs || []).length) out.push(tete.map(x => sur(String(x ?? '')))); });
+      n += data.length; if (data.length < 1000 || n >= AUDIT_EXPORT_MAX) break; dernier = data[data.length - 1].id;
+    }
+    await download(`anayah-piste-audit-${TODAY}.csv`, csv(out));
+    if (n >= AUDIT_EXPORT_MAX) toast(`Export limité aux ${nf.format(AUDIT_EXPORT_MAX)} actions les plus récentes : réduisez la période pour le reste.`);
+  } finally { if (btn) btn.disabled = false; }
+}
+let auT;
+function filtreAudit(el) {
+  const k = el.dataset.au, v = el.value.trim();
+  if ((k === 'du' || k === 'au') && v && v < '2000-01-01') return; // année en cours de frappe
+  if ((AUDIT.f[k] || '') === v) return;
+  AUDIT.f[k] = v; AUDIT.page = 0; clearTimeout(auT); auT = setTimeout(refreshAudit, k === 'q' ? 300 : 0);
+}
+document.addEventListener('input', ev => { if (ev.target.dataset && ev.target.dataset.au) filtreAudit(ev.target); });
 
 /* ---------- tiroir de détail ---------- */
 function renderDrawer() {
@@ -1414,6 +1569,9 @@ function openAide() {
   <h3>Équipe</h3>
   <p>L’administrateur ajoute ses collègues par adresse e-mail avec un rôle : <b>Administrateur</b> (tout, plus l’abonnement et l’équipe), <b>Gestionnaire</b> (saisie) ou <b>Consultation</b> (lecture seule). La personne crée son compte avec cette adresse et accède directement à l’agence.</p>
 
+  <h3>Piste d’audit</h3>
+  <p>Dans <b>Compte → Piste d’audit</b>, l’administrateur de l’agence retrouve chaque création, modification et suppression : date, heure, personne, fiche concernée et valeurs <b>avant / après</b>. Filtrez par période, utilisateur, action ou module, puis exportez en CSV. Ce journal ne peut être ni modifié ni effacé, même par un administrateur.</p>
+
   <h3>Exports et documents</h3>
   <p>Chaque liste s’exporte en <b>CSV</b> (séparateur « ; », compatible Excel). Quittances, relevés et factures se téléchargent en HTML : ouvrez le fichier puis imprimez-le ou enregistrez-le en PDF (Ctrl+P).</p>
 
@@ -1479,7 +1637,7 @@ async function sbStart() {
 }
 function resetSession() {
   if (CHAN) { try { SB.removeChannel(CHAN); } catch (e) {} CHAN = null; }
-  SESSION = null; SESSION_UID = null; AGENCE = null; ETAT = null; SUPER = false; MES_AGENCES = []; CONSOLE = null;
+  SESSION = null; SESSION_UID = null; AGENCE = null; ETAT = null; SUPER = false; MES_AGENCES = []; CONSOLE = null; AUDIT = auditVide();
   ABO = {plans: [], paiements: []}; EQUIPE = {membres: [], invitations: []};
   COLS.forEach(c => S[c] = []); loaded.clear(); MODE = 'auth'; READONLY = false;
 }
@@ -1504,11 +1662,11 @@ async function loadAgences(prefer) {
 async function selectAgence(ag) {
   AGENCE = ag; try { localStorage.setItem('anayah-agence', ag.id); } catch (e) {}
   CFG = {devise: ag.devise || 'FCFA', societe: ag.nom, tel: ag.tel || '', adresse: ag.adresse || ''};
-  MODE = 'supabase'; ETAT = null; COLS.forEach(c => S[c] = []); loaded.clear();
+  MODE = 'supabase'; ETAT = null; AUDIT = auditVide(); COLS.forEach(c => S[c] = []); loaded.clear();
   hideGate(); render();
   await refreshEtat();
   await sbLoadAll(); sbSubscribe();
-  refreshAbo(); refreshEquipe(); refreshFactures(); if (SUPER) refreshConsole();
+  refreshAbo(); refreshEquipe(); refreshFactures(); if (SUPER) refreshConsole(); if (UI.view === 'audit') refreshAudit(true);
   render();
 }
 async function refreshEtat() {
@@ -1755,6 +1913,12 @@ document.addEventListener('click', async ev => {
     case 'rmMember': { const self = id === SESSION?.user?.id;
       confirmBox(self ? 'Quitter cette agence ? Vous perdrez l’accès à ses données.' : `Retirer ${esc(el.dataset.v)} de l’agence ? Ses saisies sont conservées.`, self ? 'Quitter' : 'Retirer', async () => { if (await rpc('retirer_membre', {a: AGENCE.id, p_user: id}, self ? 'Vous avez quitté l’agence.' : 'Membre retiré.')) { if (self) { SESSION_UID = null; enterSession(SESSION); } else refreshEquipe(); refreshEtat(); } }); break; }
     case 'rmInvit': if (await rpc('annuler_invitation', {a: AGENCE.id, p_email: el.dataset.v}, 'Invitation annulée.')) { refreshEquipe(); refreshEtat(); } break;
+    case 'auditVoir': openAudit(id); break;
+    case 'auditPage': AUDIT.page = Math.max(0, AUDIT.page + Number(el.dataset.d)); await refreshAudit(); window.scrollTo(0, 0); break;
+    case 'auditPortee': AUDIT = {...auditVide(), portee: el.dataset.v}; render(); refreshAudit(true); break;
+    case 'auditEffacer': AUDIT.f = {}; AUDIT.page = 0; render(); refreshAudit(); break;
+    case 'auditActualiser': await refreshAudit(true); toast('Journal actualisé.'); break;
+    case 'auditCsv': exportAudit(el); break;
     case 'consoleRefresh': refreshConsole(); break;
     case 'editPlan': openPlanEdit(el.dataset.code); break;
     case 'editYParams': openYParams(); break;
