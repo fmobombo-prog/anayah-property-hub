@@ -598,7 +598,7 @@ function navGroups() {
 
 /* ---------- rendu ---------- */
 let pending = false;
-function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; render(); }); } }
+function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; rendreSansPerdreLeCurseur(); }); } }
 function go(v) {
   UI.view = v; UI.drawer = null; try { localStorage.setItem('anayah-view', v); } catch (e) {} try { history.replaceState(null, '', '#' + v); } catch (e) {}
   if (MODE === 'supabase') { if (v === 'abonnement') refreshAbo(); if (v === 'equipe') refreshEquipe(); if (v === 'console' && SUPER) refreshConsole(); if (v === 'factures') refreshFactures(); if (v === 'audit') refreshAudit(true); }
@@ -1579,7 +1579,7 @@ function openAide() {
   <p>Une cité qui contient des lots, ou un lot ou un client lié à une vente ou un bail, ne peut pas être supprimé : supprimez d’abord ce qui en dépend. Supprimer une vente remet le lot « Disponible » ; supprimer le dernier bail actif d’un lot loué aussi.</p>
 
   <h3>Vos données</h3>
-  <p>Avec un compte, les données de votre agence sont <b>conservées en ligne</b> et synchronisées en temps réel entre les membres de l’équipe ; elles ne sont visibles que par eux. Sans configuration en ligne, elles sont <b>conservées dans ce navigateur</b> (« Mode local ») : pensez alors à la sauvegarde JSON.</p>
+  <p>Avec un compte, les données de votre agence sont <b>conservées en ligne</b> et partagées entre les membres de l’équipe : la saisie d’un collègue apparaît d’elle-même en quelques secondes ; elles ne sont visibles que par eux. Sans configuration en ligne, elles sont <b>conservées dans ce navigateur</b> (« Mode local ») : pensez alors à la sauvegarde JSON.</p>
 
   <div class="formbar"><span class="sp"></span><button class="btn primary" data-a="closeModal">Fermer</button></div>
 </div>`);
@@ -1678,16 +1678,78 @@ async function refreshEtat() {
 }
 let etatT; function refreshEtatSoon() { clearTimeout(etatT); etatT = setTimeout(refreshEtat, 1200); }
 async function sbLoadAll() {
-  COLS.forEach(c => S[c] = []); loaded.clear();
+  COLS.forEach(c => S[c] = []); loaded.clear(); SYNC = syncVide();
   for (let from = 0; ; from += 1000) {
-    const {data, error} = await SB.from('enregistrements').select('collection,id,data').eq('agence_id', AGENCE.id).order('collection').order('id').range(from, from + 999);
+    const {data, error} = await SB.from('enregistrements').select('collection,id,data,maj').eq('agence_id', AGENCE.id).order('collection').order('id').range(from, from + 999);
     if (error) { toast(sbError(error)); break; }
-    data.forEach(r => { if (S[r.collection]) S[r.collection].push({id: r.id, ...r.data}); });
+    data.forEach(r => { if (S[r.collection]) S[r.collection].push({id: r.id, ...r.data}); syncNoter(r); });
     if (data.length < 1000) break;
   }
   COLS.forEach(c => loaded.add(c));
 }
+/* Actualisation entre collègues. Le temps réel est utilisé là où le serveur le propose ; sinon (VPS), une petite
+   question toutes les 15 secondes (nombre de fiches, date de la dernière modification) suffit à savoir s'il y a du nouveau. */
+const SYNC_MS = 15000, SYNC_RECUL = 30000;
+let SYNC = syncVide(), DIRECT = false;
+function syncVide() { return {vers: new Map(), dernier: '', vu: '', relire: 0, enCours: false}; }
+const syncCle = r => r.collection + '/' + r.id;
+function syncNoter(r) { SYNC.vers.set(syncCle(r), r.maj); if (!SYNC.dernier || new Date(r.maj) > new Date(SYNC.dernier)) SYNC.dernier = r.maj; }
+function rendreSansPerdreLeCurseur() {
+  const el = document.activeElement, id = el && el.id, champ = id && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName); let pos = null;
+  if (champ) { try { pos = el.selectionStart; } catch (e) {} }
+  render();
+  const n = champ && document.getElementById(id);
+  if (n && n !== document.activeElement) { n.focus(); if (pos !== null) { try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+async function sbSync() {
+  const e = SYNC;
+  if (MODE !== 'supabase' || !AGENCE || loading() || e.enCours) return;
+  e.enCours = true;
+  const agId = AGENCE.id, perime = () => SYNC !== e || !AGENCE || AGENCE.id !== agId;
+  const table = (cols, opt) => SB.from('enregistrements').select(cols, opt).eq('agence_id', agId);
+  const nbLocal = () => COLS.reduce((n, c) => n + S[c].length, 0);
+  let change = false;
+  const appliquer = rows => rows.forEach(r => { if (S[r.collection] && e.vers.get(syncCle(r)) !== r.maj) { syncNoter(r); upsertLocal(r.collection, {id: r.id, ...r.data}); change = true; } });
+  try {
+    const t = await table('maj', {count: 'exact'}).order('maj', {ascending: false}).limit(1);
+    if (t.error || t.count === null || perime()) return;
+    const dernier = t.data[0] ? t.data[0].maj : '';
+    // On relit un peu en arrière, et encore quelques secondes après : une saisie longue peut être validée après une plus récente.
+    if (dernier !== e.vu) { e.vu = dernier; e.relire = Date.now() + SYNC_RECUL + SYNC_MS; }
+    if (dernier && Date.now() < e.relire) {
+      const depuis = e.dernier ? new Date(new Date(e.dernier) - SYNC_RECUL).toISOString() : '1970-01-01T00:00:00Z';
+      for (let from = 0; ; from += 1000) {
+        const {data, error} = await table('collection,id,data,maj').gte('maj', depuis).order('maj').order('collection').order('id').range(from, from + 999);
+        if (error || perime()) return;
+        appliquer(data); if (data.length < 1000) break;
+      }
+    }
+    if (t.count !== nbLocal()) {
+      const avant = COLS.flatMap(c => S[c].map(x => [c, x.id])), presents = new Set();
+      for (let from = 0; ; from += 1000) {
+        const {data, error} = await table('collection,id').order('collection').order('id').range(from, from + 999);
+        if (error || perime()) return;
+        data.forEach(r => presents.add(syncCle(r))); if (data.length < 1000) break;
+      }
+      const partis = new Set(avant.map(([c, id]) => c + '/' + id).filter(k => !presents.has(k)));
+      if (partis.size) { COLS.forEach(c => { S[c] = S[c].filter(x => !partis.has(c + '/' + x.id)); }); partis.forEach(k => e.vers.delete(k)); change = true; }
+      const ici = new Set(COLS.flatMap(c => S[c].map(x => c + '/' + x.id)));
+      const manquants = [...presents].filter(k => !ici.has(k)).map(k => [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]);
+      for (const c of COLS) { const ids = manquants.filter(m => m[0] === c).map(m => m[1]);
+        for (let i = 0; i < ids.length; i += 100) {
+          const {data, error} = await table('collection,id,data,maj').eq('collection', c).in('id', ids.slice(i, i + 100));
+          if (error || perime()) return;
+          data.forEach(r => e.vers.delete(syncCle(r))); appliquer(data);
+        } }
+    }
+  } catch (x) { /* coupure réseau : on réessaie au prochain passage */ }
+  finally { e.enCours = false; if (change && !perime()) { schedule(); refreshEtatSoon(); } }
+}
+setInterval(() => { if (!DIRECT && !document.hidden) sbSync(); }, SYNC_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sbSync(); });
+window.addEventListener('online', () => sbSync());
 function sbSubscribe() {
+  DIRECT = false; let echecs = 0;
   if (CHAN) { try { SB.removeChannel(CHAN); } catch (e) {} }
   const agId = AGENCE.id;
   const onChange = p => {
@@ -1701,8 +1763,15 @@ function sbSubscribe() {
   CHAN = SB.channel('enr-' + agId)
     .on('postgres_changes', {...base, event: 'INSERT', filter: 'agence_id=eq.' + agId}, onChange)
     .on('postgres_changes', {...base, event: 'UPDATE', filter: 'agence_id=eq.' + agId}, onChange)
-    .on('postgres_changes', {...base, event: 'DELETE'}, onChange)
-    .subscribe();
+    .on('postgres_changes', {...base, event: 'DELETE'}, onChange);
+  const canal = CHAN;
+  canal.subscribe(etat => {
+    if (CHAN !== canal) return;
+    DIRECT = etat === 'SUBSCRIBED';
+    if (DIRECT) { echecs = 0; sbSync(); }
+    // Pas de temps réel sur ce serveur : on cesse de le solliciter, l'actualisation périodique prend le relais.
+    else if (etat !== 'CLOSED' && ++echecs >= 3) { CHAN = null; try { SB.removeChannel(canal); } catch (e) {} }
+  });
 }
 async function refreshAbo() {
   if (!AGENCE) return;
