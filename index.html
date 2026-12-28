@@ -1687,10 +1687,11 @@ async function sbLoadAll() {
   }
   COLS.forEach(c => loaded.add(c));
 }
-/* Actualisation entre collègues. Le temps réel est utilisé là où le serveur le propose ; sinon (VPS), une petite
-   question toutes les 15 secondes (nombre de fiches, date de la dernière modification) suffit à savoir s'il y a du nouveau. */
+/* Actualisation entre collègues. Une petite question toutes les 15 secondes (nombre de fiches, date de la dernière
+   modification) suffit à savoir s'il y a du nouveau. Le temps réel, là où il marche, ne fait qu'aller plus vite : on ne s'y fie pas,
+   car un serveur peut accepter l'abonnement sans jamais rien envoyer (constaté sur le NAS). */
 const SYNC_MS = 15000, SYNC_RECUL = 30000;
-let SYNC = syncVide(), DIRECT = false;
+let SYNC = syncVide();
 function syncVide() { return {vers: new Map(), dernier: '', vu: '', relire: 0, enCours: false}; }
 const syncCle = r => r.collection + '/' + r.id;
 function syncNoter(r) { SYNC.vers.set(syncCle(r), r.maj); if (!SYNC.dernier || new Date(r.maj) > new Date(SYNC.dernier)) SYNC.dernier = r.maj; }
@@ -1745,11 +1746,11 @@ async function sbSync() {
   } catch (x) { /* coupure réseau : on réessaie au prochain passage */ }
   finally { e.enCours = false; if (change && !perime()) { schedule(); refreshEtatSoon(); } }
 }
-setInterval(() => { if (!DIRECT && !document.hidden) sbSync(); }, SYNC_MS);
+setInterval(() => { if (!document.hidden) sbSync(); }, SYNC_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sbSync(); });
 window.addEventListener('online', () => sbSync());
 function sbSubscribe() {
-  DIRECT = false; let echecs = 0;
+  let echecs = 0;
   if (CHAN) { try { SB.removeChannel(CHAN); } catch (e) {} }
   const agId = AGENCE.id;
   const onChange = p => {
@@ -1767,9 +1768,8 @@ function sbSubscribe() {
   const canal = CHAN;
   canal.subscribe(etat => {
     if (CHAN !== canal) return;
-    DIRECT = etat === 'SUBSCRIBED';
-    if (DIRECT) { echecs = 0; sbSync(); }
-    // Pas de temps réel sur ce serveur : on cesse de le solliciter, l'actualisation périodique prend le relais.
+    if (etat === 'SUBSCRIBED') { echecs = 0; sbSync(); }
+    // Pas de temps réel sur ce serveur : on cesse de le solliciter, l'actualisation périodique suffit.
     else if (etat !== 'CLOSED' && ++echecs >= 3) { CHAN = null; try { SB.removeChannel(canal); } catch (e) {} }
   });
 }
